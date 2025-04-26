@@ -1,0 +1,40 @@
+package de.hhn.it.devtools.apis.petfeederservice;
+
+import java.io.Serializable;
+import java.util.Objects;
+
+/**
+ * Holds a configuration for a pet feeder.
+ *
+ * @param location location of the pet feeder
+ * @param name name of the pet feeder
+ * @param id unique id of the pet feeder
+ * @param feedCount number of times the feeder has dispensed food
+ */
+public record PetFeederConfiguration(String location, String name, int id, int feedCount)
+        implements Serializable {
+
+  public PetFeederConfiguration(String location, String name, int id, int feedCount) {
+    Objects.requireNonNull(location, "Location cannot be null.");
+    Objects.requireNonNull(name, "Name cannot be null.");
+    if (location.trim().isEmpty() || name.trim().isEmpty()) {
+      throw new IllegalArgumentException("Location and name cannot be empty.");
+    }
+    this.location = location;
+    this.model = name;
+    this.id = id;
+    this.feedCount = feedCount;
+  }
+
+  public PetFeederConfiguration(String location, String name) {
+    this(location, name, -1, 0);
+  }
+
+  public PetFeederConfiguration withId(int id) {
+    return new PetFeederConfiguration(location, name, id, feedCount);
+  }
+
+  public PetFeederConfiguration withFeedCount(int feedCount) {
+    return new PetFeederConfiguration(location, name, id, feedCount);
+  }
+}
