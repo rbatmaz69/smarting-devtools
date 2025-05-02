@@ -1,6 +1,7 @@
 
 package petfeeder;
 
+import de.hhn.it.devtools.apis.examples.coffeemakerservice.TestRecipe;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -66,4 +67,26 @@ class TestConfiguration {
         "Expected IllegalArgumentException for invalid feedCount"
     );
   }
+  @Test
+  @DisplayName("Throw IllegalArgumentException when withId is called with invalid id")
+  void testWithIdThrowsExceptionForInvalidId() {
+    PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+    Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> config.withId(-1),
+        "Expected IllegalArgumentException for invalid id"
+    );
+  }
+
+  @Test
+  @DisplayName("Throw IllegalArgumentException when withFeedCount is called with invalid feedCount")
+  void testWithFeedCountThrowsExceptionForInvalidFeedCount() {
+    PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+    Assertions.assertThrows(
+        IllegalArgumentException.class,
+        () -> config.withFeedCount(-1),
+        "Expected IllegalArgumentException for invalid feedCount"
+    );
+  }
+
 }
