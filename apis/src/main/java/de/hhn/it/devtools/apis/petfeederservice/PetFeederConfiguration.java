@@ -21,7 +21,7 @@ public record PetFeederConfiguration(String location, String name, int id, int f
       throw new IllegalArgumentException("Location and name cannot be empty.");
     }
     this.location = location;
-    this.model = name;
+    this.name = name;
     this.id = id;
     this.feedCount = feedCount;
   }

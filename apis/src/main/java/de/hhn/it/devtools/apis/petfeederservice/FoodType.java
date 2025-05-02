@@ -27,5 +27,9 @@ public enum FoodType {
     /**
      * Mixed food type.
      */
-    MIXED
+    MIXED,
+    /**
+     * Flake food type.
+     */
+    FLAKES
 }
