@@ -9,12 +9,12 @@ public interface AdminPetFeederService {
 
     /**
      * Adds a new Pet Feeder to the service.
-     *
      * @param configuration configuration of the new pet feeder
+     * @return id of the added Pet Feeder
      * @throws IllegalParameterException if the configuration is incomplete
      * @throws NullPointerException if the configuration is a null reference
      */
-    void addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException;
+    int addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException;
 
     /**
      * Removes a Pet Feeder from the service.
@@ -31,5 +31,5 @@ public interface AdminPetFeederService {
      * @throws IllegalStateException if the state object is incomplete or wrong
      * @throws NullPointerException if the state object is a null reference
      */
-    void loadState(ServiceState state) throws IllegalStateException, NullPointerException;
+    void loadState(State state) throws IllegalStateException, NullPointerException;
 }

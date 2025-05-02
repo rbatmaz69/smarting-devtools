@@ -78,7 +78,7 @@ public interface PetFeederService {
      * @param hour      hour of feeding time
      * @param minute    minute of feeding time
      * @param amount    amount of food to dispense
-     * @param foodtype  foodtpye to dispense
+     * @param foodtype  foodtype to dispense
      * @throws IllegalParameterException if the id does not exist or the amount is invalid
      * @throws IllegalStateException     if the feeder cannot dispense food now
      */
