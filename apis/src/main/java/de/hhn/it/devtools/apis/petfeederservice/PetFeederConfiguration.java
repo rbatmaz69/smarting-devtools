@@ -17,7 +17,7 @@ public record PetFeederConfiguration(String location, String name, int id, int f
   public PetFeederConfiguration(String location, String name, int id, int feedCount) {
     Objects.requireNonNull(location, "Location cannot be null.");
     Objects.requireNonNull(name, "Name cannot be null.");
-    if (location.trim().isEmpty() || name.trim().isEmpty()) {
+    if (location.trim().isEmpty() || name.trim().isEmpty()|| id < 0|| feedCount < 0) {
       throw new IllegalArgumentException("Location and name cannot be empty.");
     }
     this.location = location;
