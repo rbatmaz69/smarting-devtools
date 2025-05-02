@@ -17,13 +17,13 @@ public enum State {
      */
     SCHEDULED,
     /**
-     * The PetFeeder is currently dispensing food.
+     * The PetFeeder is currently dispensing food and the door is open.
      */
-    DISPENSING,
+    OPEN,
     /**
-     * The PetFeeder finished dispensing the food.
+     * The PetFeeder finished dispensing the food and closed the door.
      */
-    COMPLETED,
+    CLOSED,
     /**
      * The PetFeeder is in an error state
      */
