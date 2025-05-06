@@ -27,7 +27,7 @@ public record PetFeederConfiguration(String location, String name, int id, int f
   }
 
   public PetFeederConfiguration(String location, String name) {
-    this(location, name, -1, 0);
+    this(location, name, 0, 0);
   }
 
   public PetFeederConfiguration withId(int id) {
