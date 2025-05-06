@@ -6,7 +6,14 @@ group = "de.hhn.it.devtools.apis"
 version = "1.0"
 
 dependencies {
-    // see also the dependencies in build.gradle (root)
+
+    implementation ("org.slf4j:slf4j-api:2.0.9") {
+        because ("we need the SimpleLoggingFacade with module information")
+    }
+    implementation ("org.slf4j:slf4j-simple:2.0.9")
+
+    testImplementation ("org.junit.jupiter:junit-jupiter-api:5.9.1")
+    testRuntimeOnly ("org.junit.jupiter:junit-jupiter-engine:5.9.1")
 }
 
 test {
