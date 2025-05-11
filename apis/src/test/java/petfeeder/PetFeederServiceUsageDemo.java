@@ -7,53 +7,49 @@ import java.util.List;
 
 public class PetFeederServiceUsageDemo {
   private static final org.slf4j.Logger logger =
-      org.slf4j.LoggerFactory.getLogger(PetFeederServiceUsageDemo.class);
+          org.slf4j.LoggerFactory.getLogger(PetFeederServiceUsageDemo.class);
 
   public static void main(String[] args) throws IllegalParameterException, InterruptedException {
-    // Initialize the services (to be implemented)
     AdminPetFeederService adminPetFeederService = null;
     PetFeederService petFeederService = null;
 
-    // Add pet feeders
-    PetFeederConfiguration feeder1 = new PetFeederConfiguration("Living Room", "Feeder1", 1, 0);
+
+    PetFeederConfiguration feeder1 = new PetFeederConfiguration("Living Room", "Feeder1");
     adminPetFeederService.addPetFeeder(feeder1);
-    PetFeederConfiguration feeder2 = new PetFeederConfiguration("Kitchen", "Feeder2", 2, 0);
+    PetFeederConfiguration feeder2 = new PetFeederConfiguration("Kitchen", "Feeder2");
     adminPetFeederService.addPetFeeder(feeder2);
 
     // Retrieve and log all pet feeders
     List<PetFeederConfiguration> feeders = petFeederService.getPetFeeders();
-    for (PetFeederConfiguration feeder : feeders) {
-      logger.info("Registered Feeder: " + feeder);
-    }
+    PetFeederConfiguration feederDescriptor = feeders.get(0);
 
-    // Switch on a feeder
-    int feederId = feeders.get(0).id();
-    logger.info("Switching on Feeder with ID: " + feederId);
+    int feederId = feederDescriptor.id();
+    logger.info("Registered Feeder: " + feederDescriptor);
+
+    logger.info(">>> switch on");
     petFeederService.switchOn(feederId);
+    feederDescriptor = petFeederService.getPetFeeder(feederId);
+    logger.info("" + feederDescriptor);
 
-    // Schedule a feeding
-    logger.info("Scheduling a feeding...");
+    Thread.sleep(2000);
+
+    logger.info(">>> schedule feeding");
     petFeederService.scheduleFeeding(feederId, 8, 30, 50, FoodType.DRY);
+    feederDescriptor = petFeederService.getPetFeeder(feederId);
+    logger.info("" + feederDescriptor);
 
-    logger.info("Scheduled feeding with Interval.");
-    petFeederService.scheduleFeedingInterval(feederId, 8, 17, 50, FoodType.DRY);
+    Thread.sleep(2000);
 
-    logger.info("Deleting scheduled feeding...");
-    petFeederService.deleteFeeding(feederId, 8, 30);
-
-    logger.info("Deleting scheduled feeding Intervall");
-    petFeederService.deleteFeedingInterval(feederId);
-
-    // Dispense food
-    logger.info("Dispensing food...");
+    logger.info(">>> dispense food");
     petFeederService.dispenseFood(feederId, 50, FoodType.DRY);
+    feederDescriptor = petFeederService.getPetFeeder(feederId);
+    logger.info("" + feederDescriptor);
 
-    // Switch off the feeder
-    logger.info("Switching off Feeder with ID: " + feederId);
+    Thread.sleep(2000);
+
+    logger.info(">>> switch off");
     petFeederService.switchOff(feederId);
-
-    // Retrieve and log the state of the feeder
-    State state = petFeederService.getState(feederId);
-    logger.info("Current state of Feeder: " + state);
+    feederDescriptor = petFeederService.getPetFeeder(feederId);
+    logger.info("" + feederDescriptor);
   }
 }
