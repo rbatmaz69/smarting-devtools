@@ -1,7 +1,7 @@
 
 package petfeeder;
 
-import de.hhn.it.devtools.apis.examples.coffeemakerservice.TestRecipe;
+
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -88,5 +88,42 @@ class TestConfiguration {
         "Expected IllegalArgumentException for invalid feedCount"
     );
   }
-
+    @Test
+    @DisplayName("Create PetFeederConfiguration with valid parameters")
+    void testCreateConfigurationWithValidParameters() {
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+        Assertions.assertEquals("Location", config.location());
+        Assertions.assertEquals("FeederName", config.name());
+        Assertions.assertEquals(1, config.id());
+        Assertions.assertEquals(0, config.feedCount());
+    }
+    @Test
+    @DisplayName("Create PetFeederConfiguration with default id and feedCount")
+    void testCreateConfigurationWithDefaultIdAndFeedCount() {
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName");
+        Assertions.assertEquals("Location", config.location());
+        Assertions.assertEquals("FeederName", config.name());
+        Assertions.assertEquals(0, config.id());
+        Assertions.assertEquals(0, config.feedCount());
+    }
+    @Test
+    @DisplayName("Create PetFeederConfiguration with updated id")
+    void testWithIdUpdatesId() {
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+        PetFeederConfiguration updatedConfig = config.withId(2);
+        Assertions.assertEquals(2, updatedConfig.id());
+        Assertions.assertEquals("Location", updatedConfig.location());
+        Assertions.assertEquals("FeederName", updatedConfig.name());
+        Assertions.assertEquals(0, updatedConfig.feedCount());
+    }
+    @Test
+    @DisplayName("Create PetFeederConfiguration with updated feedCount")
+    void testWithFeedCountUpdatesFeedCount() {
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+        PetFeederConfiguration updatedConfig = config.withFeedCount(5);
+        Assertions.assertEquals(5, updatedConfig.feedCount());
+        Assertions.assertEquals("Location", updatedConfig.location());
+        Assertions.assertEquals("FeederName", updatedConfig.name());
+        Assertions.assertEquals(1, updatedConfig.id());
+    }
 }
