@@ -7,14 +7,17 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Assertions;
 
+import java.util.UUID;
+
 class TestConfiguration {
 
   @Test
   @DisplayName("Throw NullPointerException when location is null")
   void testConstructorThrowsExceptionForNullLocation() {
+    UUID uuid = UUID.randomUUID();
     Assertions.assertThrows(
         NullPointerException.class,
-        () -> new PetFeederConfiguration(null, "FeederName", 1, 0),
+        () -> new PetFeederConfiguration(null, "FeederName", uuid, 0),
         "Expected NullPointerException for null location"
     );
   }
@@ -22,9 +25,10 @@ class TestConfiguration {
   @Test
   @DisplayName("Throw NullPointerException when name is null")
   void testConstructorThrowsExceptionForNullName() {
+    UUID uuid = UUID.randomUUID();
     Assertions.assertThrows(
         NullPointerException.class,
-        () -> new PetFeederConfiguration("Location", null, 1, 0),
+        () -> new PetFeederConfiguration("Location", null, uuid, 0),
         "Expected NullPointerException for null name"
     );
   }
@@ -32,9 +36,10 @@ class TestConfiguration {
   @Test
   @DisplayName("Throw IllegalArgumentException when location is empty")
   void testConstructorThrowsExceptionForEmptyLocation() {
+    UUID uuid = UUID.randomUUID();
     Assertions.assertThrows(
         IllegalArgumentException.class,
-        () -> new PetFeederConfiguration("   ", "FeederName", 1, 0),
+        () -> new PetFeederConfiguration("   ", "FeederName", uuid, 0),
         "Expected IllegalArgumentException for empty location"
     );
   }
@@ -42,9 +47,10 @@ class TestConfiguration {
   @Test
   @DisplayName("Throw IllegalArgumentException when name is empty")
   void testConstructorThrowsExceptionForEmptyName() {
+    UUID uuid = UUID.randomUUID();
     Assertions.assertThrows(
         IllegalArgumentException.class,
-        () -> new PetFeederConfiguration("Location", "   ", 1, 0),
+        () -> new PetFeederConfiguration("Location", "   ", uuid, 0),
         "Expected IllegalArgumentException for empty name"
     );
   }
@@ -53,7 +59,7 @@ class TestConfiguration {
   void testCreateConfigurationWithInvalidId() {
     Assertions.assertThrows(
         IllegalArgumentException.class,
-        () -> new PetFeederConfiguration("Location", "FeederName", -1, 0),
+        () -> new PetFeederConfiguration("Location", "FeederName", null, 0),
         "Expected IllegalArgumentException for invalid id"
     );
   }
@@ -61,27 +67,29 @@ class TestConfiguration {
   @Test
   @DisplayName("Create PetFeederConfiguration with invalid feedCount")
   void testCreateConfigurationWithInvalidFeedCount() {
+    UUID uuid = UUID.randomUUID();
     Assertions.assertThrows(
         IllegalArgumentException.class,
-        () -> new PetFeederConfiguration("Location", "FeederName", 1, -1),
+        () -> new PetFeederConfiguration("Location", "FeederName", uuid, -1),
         "Expected IllegalArgumentException for invalid feedCount"
     );
   }
   @Test
-  @DisplayName("Throw IllegalArgumentException when withId is called with invalid id")
-  void testWithIdThrowsExceptionForInvalidId() {
-    PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+  @DisplayName("Throw IllegalArgumentException when withId is called with null")
+  void testWithIdThrowsExceptionForNull() {
+    PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName");
     Assertions.assertThrows(
-        IllegalArgumentException.class,
-        () -> config.withId(-1),
-        "Expected IllegalArgumentException for invalid id"
-    );
-  }
+         IllegalArgumentException.class,
+            () -> config.withId(null),
+            "Expected NullPointerException for null id"
+      );
+    }
 
   @Test
   @DisplayName("Throw IllegalArgumentException when withFeedCount is called with invalid feedCount")
   void testWithFeedCountThrowsExceptionForInvalidFeedCount() {
-    PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+    UUID uuid = UUID.randomUUID();
+    PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", uuid, 0);
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> config.withFeedCount(-1),
@@ -91,10 +99,11 @@ class TestConfiguration {
     @Test
     @DisplayName("Create PetFeederConfiguration with valid parameters")
     void testCreateConfigurationWithValidParameters() {
-        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+        UUID uuid = UUID.randomUUID();
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", uuid , 0);
         Assertions.assertEquals("Location", config.location());
         Assertions.assertEquals("FeederName", config.name());
-        Assertions.assertEquals(1, config.id());
+        Assertions.assertEquals(uuid, config.id());
         Assertions.assertEquals(0, config.feedCount());
     }
     @Test
@@ -103,15 +112,17 @@ class TestConfiguration {
         PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName");
         Assertions.assertEquals("Location", config.location());
         Assertions.assertEquals("FeederName", config.name());
-        Assertions.assertEquals(0, config.id());
+        Assertions.assertNotNull(config.id());
         Assertions.assertEquals(0, config.feedCount());
     }
     @Test
     @DisplayName("Create PetFeederConfiguration with updated id")
     void testWithIdUpdatesId() {
-        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
-        PetFeederConfiguration updatedConfig = config.withId(2);
-        Assertions.assertEquals(2, updatedConfig.id());
+        UUID oldId = UUID.randomUUID();
+        UUID newId = UUID.randomUUID();
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", oldId, 0);
+        PetFeederConfiguration updatedConfig = config.withId(newId);
+        Assertions.assertEquals(newId, updatedConfig.id());
         Assertions.assertEquals("Location", updatedConfig.location());
         Assertions.assertEquals("FeederName", updatedConfig.name());
         Assertions.assertEquals(0, updatedConfig.feedCount());
@@ -119,11 +130,12 @@ class TestConfiguration {
     @Test
     @DisplayName("Create PetFeederConfiguration with updated feedCount")
     void testWithFeedCountUpdatesFeedCount() {
-        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", 1, 0);
+        UUID uuid = UUID.randomUUID();
+        PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", uuid, 0);
         PetFeederConfiguration updatedConfig = config.withFeedCount(5);
         Assertions.assertEquals(5, updatedConfig.feedCount());
         Assertions.assertEquals("Location", updatedConfig.location());
         Assertions.assertEquals("FeederName", updatedConfig.name());
-        Assertions.assertEquals(1, updatedConfig.id());
+        Assertions.assertEquals(uuid, updatedConfig.id());
     }
 }

@@ -4,6 +4,7 @@ import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.*;
 
 import java.util.List;
+import java.util.UUID;
 
 public class PetFeederServiceUsageDemo {
   private static final org.slf4j.Logger logger =
@@ -23,7 +24,7 @@ public class PetFeederServiceUsageDemo {
     List<PetFeederConfiguration> feeders = petFeederService.getPetFeeders();
     PetFeederConfiguration feederDescriptor = feeders.get(0);
 
-    int feederId = feederDescriptor.id();
+    UUID feederId = feederDescriptor.id();
     logger.info("Registered Feeder: " + feederDescriptor);
 
     logger.info(">>> switch on");

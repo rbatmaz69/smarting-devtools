@@ -2,6 +2,8 @@ package de.hhn.it.devtools.apis.petfeederservice;
 
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 
+import java.util.UUID;
+
 /**
  * Admin interface to manage the Pet Feeder service.
  */
@@ -12,9 +14,10 @@ public interface AdminPetFeederService {
      *
      * @param configuration configuration of the new pet feeder
      * @throws IllegalParameterException if the configuration is incomplete
+     * return unique id of added pet feeder
      * @throws NullPointerException if the configuration is a null reference
      */
-    int addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException;
+    UUID addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException;
 
     /**
      * Removes a Pet Feeder from the service.
@@ -22,7 +25,7 @@ public interface AdminPetFeederService {
      * @param feederId id of the pet feeder to be removed
      * @throws IllegalParameterException if the id of the pet feeder does not exist
      */
-    void removePetFeeder(int feederId) throws IllegalParameterException;
+    void removePetFeeder(UUID feederId) throws IllegalParameterException;
 
     /**
      * Loads persisted data into the service.
