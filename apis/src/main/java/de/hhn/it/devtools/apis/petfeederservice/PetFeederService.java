@@ -1,6 +1,9 @@
 package de.hhn.it.devtools.apis.petfeederservice;
 
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
+
+import java.time.Duration;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -75,26 +78,24 @@ public interface PetFeederService {
     /**
      * Schedules a feeding at a specific time, which will occur daily.
      *
-     * @param id        id of the pet feeder
-     * @param hour      hour of feeding time
-     * @param minute    minute of feeding time
-     * @param amount    amount of food to dispense
-     * @param foodType  food type to dispense
+     * @param id            id of the pet feeder
+     * @param feedingTime   feedingTime to be scheduled
+     * @param amount        amount of food to dispense
+     * @param foodType      food type to dispense
      * @throws IllegalParameterException if the id does not exist or the amount is invalid
      * @throws IllegalStateException     if the feeder cannot dispense food now
      */
-    void scheduleFeeding(UUID id, int hour, int minute, int amount, FoodType foodType)
+    void scheduleFeeding(UUID id, LocalTime feedingTime, int amount, FoodType foodType)
             throws IllegalParameterException, IllegalStateException;
 
     /**
      * Deletes a feeding.
      *
      * @param id     id of the pet feeder
-     * @param hour   hour of feeding time
-     * @param minute minute of feeding time
+     * @param feedingTime   feedingTime to be deleted
      * @throws IllegalParameterException if the id does not exist or the time is invalid
      */
-    void deleteFeeding(UUID id, int hour, int minute) throws IllegalParameterException;
+    void deleteFeeding(UUID id, LocalTime feedingTime) throws IllegalParameterException;
 
     /**
      * Schedules a feeding interval, which will occur daily.
@@ -102,13 +103,15 @@ public interface PetFeederService {
      * @param id            id of the pet feeder
      * @param intervalStart start of the feeding interval
      * @param intervalStop  stop of the feeding interval
+     * @param duration      duration between each feeding time in the interval
      * @param amount        amount of food to dispense
      * @param foodType      food type to dispense
      * @throws IllegalParameterException if the id does not exist or the amount is invalid
      * @throws IllegalStateException     if the feeder cannot dispense food now
      */
 
-    void scheduleFeedingInterval(UUID id, int intervalStart, int intervalStop, int amount, FoodType foodType)
+    void scheduleFeedingInterval(UUID id, LocalTime intervalStart, LocalTime intervalStop, Duration duration,
+                                 int amount, FoodType foodType)
             throws IllegalParameterException, IllegalStateException;
 
     /**

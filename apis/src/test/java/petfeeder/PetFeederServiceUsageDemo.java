@@ -3,6 +3,7 @@ package petfeeder;
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.*;
 
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ public class PetFeederServiceUsageDemo {
     Thread.sleep(2000);
 
     logger.info(">>> schedule feeding");
-    petFeederService.scheduleFeeding(feederId, 8, 30, 50, FoodType.DRY);
+    petFeederService.scheduleFeeding(feederId, LocalTime.of(8, 30), 50, FoodType.DRY);
     feederDescriptor = petFeederService.getPetFeeder(feederId);
     logger.info("" + feederDescriptor);
 
