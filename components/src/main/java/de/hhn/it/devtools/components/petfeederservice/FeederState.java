@@ -1,7 +1,6 @@
 package de.hhn.it.devtools.components.petfeederservice;
 
 import de.hhn.it.devtools.apis.petfeederservice.State;
-import de.hhn.it.devtools.components.petfeederservice.PetFeeder;
 
 /**
  * Abstract base class for all PetFeeder states.
