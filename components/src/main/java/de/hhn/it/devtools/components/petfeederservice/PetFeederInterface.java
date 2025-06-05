@@ -4,7 +4,6 @@ import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.FoodType;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederListener;
-import de.hhn.it.devtools.apis.petfeederservice.State;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -30,6 +29,8 @@ public interface PetFeederInterface {
 
   void refillFood(int amount) throws IllegalParameterException;
 
+  void clean() throws IllegalParameterException;
+
   void scheduleFeeding(LocalTime localtime, int amount, FoodType foodtype)
           throws IllegalParameterException, IllegalStateException;
 
@@ -44,7 +45,7 @@ public interface PetFeederInterface {
 
   UUID getId();
 
-  // FoodType getFoodType();
+  FoodType getFoodType();
 
   int getFeedCount();
 
@@ -52,5 +53,5 @@ public interface PetFeederInterface {
 
   Object[] getFeedingSchedule();
 
-  State getState();
+  FeederState getState();
 }

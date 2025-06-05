@@ -1,5 +1,9 @@
 module devtools.components {
   exports de.hhn.it.devtools.components.example.coffeemakerservice.provider;
+<<<<<<< HEAD
+=======
+    exports de.hhn.it.devtools.components.petfeeder;
+>>>>>>> 59ccdbecfb0ff45a84f87ba96b6ebf4f4ac70ca7
     exports de.hhn.it.devtools.components.petfeederservice;
     requires org.slf4j;
   requires devtools.apis;
