@@ -14,10 +14,10 @@ public interface AdminPetFeederService {
      *
      * @param configuration configuration of the new pet feeder
      * @throws IllegalParameterException if the configuration is incomplete
-     * return unique id of added pet feeder
-     * @throws NullPointerException if the configuration is a null reference
+     *                                   return unique id of added pet feeder
+     * @throws NullPointerException      if the configuration is a null reference
      */
-    UUID addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException;
+    void addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException;
 
     /**
      * Removes a Pet Feeder from the service.

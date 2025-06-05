@@ -1,5 +1,7 @@
 package de.hhn.it.devtools.apis.petfeederservice;
 
+
+import de.hhn.it.devtools.components.petfeederservice.PetFeeder;
 import java.time.LocalTime;
 import java.util.Map;
 
@@ -39,4 +41,6 @@ public interface PetFeederListener {
      * @param fillLevel new fillLevel of the petFeeder
      */
     void newFillLevel(int fillLevel);
+
+    void onStateChanged(PetFeeder feeder);
 }
