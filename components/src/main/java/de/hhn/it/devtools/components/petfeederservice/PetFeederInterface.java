@@ -4,6 +4,7 @@ import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.FoodType;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederListener;
+import de.hhn.it.devtools.apis.petfeederservice.State;
 
 import java.time.Duration;
 import java.time.LocalTime;
@@ -53,5 +54,5 @@ public interface PetFeederInterface {
 
   Object[] getFeedingSchedule();
 
-  FeederState getState();
+  State getState();
 }

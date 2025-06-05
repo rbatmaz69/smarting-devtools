@@ -20,6 +20,8 @@ public class PetFeeder implements PetFeederInterface {
   private final String model;
   private final UUID id;
   private int feedcount;
+  private FoodType foodtyp;
+
 
   private final List<LocalTime> feedingTimes = new ArrayList<>();
   private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
@@ -35,6 +37,7 @@ public class PetFeeder implements PetFeederInterface {
     this.id = config.id();
     this.feedcount = config.feedCount();
     feederState = new SwitchOffState(this);
+    this.foodtyp= config.foodtype();
   }
 
   public State getState() {
@@ -77,7 +80,7 @@ public class PetFeeder implements PetFeederInterface {
 
   public PetFeederConfiguration getConfiguration() {
     LocalTime configTime = feedingTimes.isEmpty() ? LocalTime.MIDNIGHT : feedingTimes.get(0);
-    return new PetFeederConfiguration(location, model, id, feedcount, configTime);
+    return new PetFeederConfiguration(location, model, id, feedcount, configTime, foodtyp);
   }
 
   public String getLocation() {
@@ -90,6 +93,11 @@ public class PetFeeder implements PetFeederInterface {
 
   public UUID getId() {
     return id;
+  }
+
+  @Override
+  public FoodType getFoodType() {
+    return foodtyp;
   }
 
   @Override
