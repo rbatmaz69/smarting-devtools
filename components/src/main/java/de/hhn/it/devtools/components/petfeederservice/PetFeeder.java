@@ -125,7 +125,7 @@ public class PetFeeder implements PetFeederInterface {
 
   public void setFeederState(final FeederState feederState) {
     this.feederState = feederState;
-    notifyListeners(listener -> listener.onStateChanged(this)); // Assume listener has this method
+    notifyListeners(listener -> listener.onStateChanged(feederState.getState()));
   }
 
   public void addFeedingTime(LocalTime time) {
