@@ -19,8 +19,8 @@ public class PetFeeder implements PetFeederInterface {
   private final String location;
   private final String model;
   private final UUID id;
-  private int feedcount;
-  private FoodType foodtyp;
+  private int feedCount;
+  private FoodType foodType;
 
 
   private final List<LocalTime> feedingTimes = new ArrayList<>();
@@ -35,9 +35,9 @@ public class PetFeeder implements PetFeederInterface {
     this.location = config.location();
     this.model = config.name();
     this.id = config.id();
-    this.feedcount = config.feedCount();
+    this.feedCount = config.feedCount();
     feederState = new SwitchOffState(this);
-    this.foodtyp= config.foodtype();
+    this.foodType = config.foodtype();
   }
 
   public State getState() {
@@ -54,7 +54,7 @@ public class PetFeeder implements PetFeederInterface {
 
   public void dispenseFood(int amount) {
     feederState.onDispenseFood(amount);
-    feedcount++;
+    feedCount++;
   }
 
   public void clean() {
@@ -80,7 +80,7 @@ public class PetFeeder implements PetFeederInterface {
 
   public PetFeederConfiguration getConfiguration() {
     LocalTime configTime = feedingTimes.isEmpty() ? LocalTime.MIDNIGHT : feedingTimes.get(0);
-    return new PetFeederConfiguration(location, model, id, feedcount, configTime, foodtyp);
+    return new PetFeederConfiguration(location, model, id, feedCount, configTime, foodType);
   }
 
   public String getLocation() {
@@ -97,12 +97,12 @@ public class PetFeeder implements PetFeederInterface {
 
   @Override
   public FoodType getFoodType() {
-    return foodtyp;
+    return foodType;
   }
 
   @Override
   public int getFeedCount() {
-    return feedcount;
+    return feedCount;
   }
 
   @Override
