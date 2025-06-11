@@ -4,18 +4,13 @@ package de.hhn.it.devtools.apis.petfeederservice;
 
 import java.time.LocalTime;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Callback to notify observers about a state change of a pet feeder.
  */
 public interface PetFeederListener {
 
-    /**
-     * Informs the listener that the pet feeder has changed its state.
-     *
-     * @param state current state of the pet feeder
-     */
-    void newState(State state);
 
     /**
      * Informs the listener that the feed count has changed.
@@ -29,12 +24,7 @@ public interface PetFeederListener {
      * @param feedingTimes the map containing feedingTimes and their corresponding portion amount
      */
     void newSchedule(Map<LocalTime, Integer> feedingTimes);
-    /**
-     * Informs the listener that the feeding schedule has been updated.
-     *
-     * @param feedingInterval new feedingInterval of the petFeeder
-     */
-    void newInterval(Object[] feedingInterval);
+
     /**
      * Informs the listener that the fill level of food has changed.
      *
@@ -44,4 +34,5 @@ public interface PetFeederListener {
 
     void onStateChanged(State state);
 
+    void feedingEvent(UUID feederId, LocalTime time, int amount);
 }
