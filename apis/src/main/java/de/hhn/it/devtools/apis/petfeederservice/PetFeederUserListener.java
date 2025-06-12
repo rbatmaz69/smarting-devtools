@@ -1,19 +1,14 @@
 package de.hhn.it.devtools.apis.petfeederservice;
 
-import java.util.UUID;
+import java.util.List;
 
 public interface PetFeederUserListener {
-    /**
-     * Called when a new PetFeeder is added to the system.
-     *
-     * @param newFeeder the newly added PetFeeder
-     */
-    void onPetFeederAdded(PetFeederConfiguration newFeeder);
 
     /**
-     * Called when a PetFeeder is removed from the system.
+     * Called when the PetFeeder list has changed, e.g., when a new PetFeeder is added or removed.
      *
-     * @param feederId the ID of the removed PetFeeder
+     * @param configurations the updated list of PetFeeder configurations
      */
-    void onPetFeederRemoved(UUID feederId);
+    void onPetFeederListChanged(List<PetFeederConfiguration> configurations);
+
 }

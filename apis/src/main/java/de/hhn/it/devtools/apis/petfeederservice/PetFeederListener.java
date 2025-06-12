@@ -1,9 +1,7 @@
 package de.hhn.it.devtools.apis.petfeederservice;
 
-
-
 import java.time.LocalTime;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -11,6 +9,12 @@ import java.util.UUID;
  */
 public interface PetFeederListener {
 
+    /**
+     * Informs the listener that the state of the pet feeder has changed.
+     *
+     * @param state new state of the petFeeder
+     */
+    void newState(State state);
 
     /**
      * Informs the listener that the feed count has changed.
@@ -18,12 +22,20 @@ public interface PetFeederListener {
      * @param value current value of the feed count
      */
     void newFeedCount(int value);
+
     /**
      * Informs the listener that the feeding schedule has been updated.
      *
-     * @param feedingTimes the map containing feedingTimes and their corresponding portion amount
+     * @param feedingTimes the list containing feedingTimes
      */
-    void newSchedule(Map<LocalTime, Integer> feedingTimes);
+    void newFeedingTimes(List<LocalTime> feedingTimes);
+
+    /**
+     * Informs the listener that the feeding interval has been updated.
+     *
+     * @param feedingInterval new feedingInterval of the petFeeder.
+     */
+    void newInterval(FeedingInterval feedingInterval);
 
     /**
      * Informs the listener that the fill level of food has changed.
@@ -32,7 +44,12 @@ public interface PetFeederListener {
      */
     void newFillLevel(int fillLevel);
 
-    void onStateChanged(State state);
-
+    /**
+     * Informs the listener that a feeding event has occurred.
+     *
+     * @param feederId the UUID of the feeder
+     * @param time the time of the feeding event
+     * @param amount the amount of food dispensed
+     */
     void feedingEvent(UUID feederId, LocalTime time, int amount);
 }

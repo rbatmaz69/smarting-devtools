@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.apis.petfeederservice;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -13,15 +14,18 @@ public class ServiceState implements Serializable {
   private static final org.slf4j.Logger logger =
           org.slf4j.LoggerFactory.getLogger(ServiceState.class);
 
+  @Serial
+  private static final long serialVersionUID = 1L;
+
   /**
    * List of all pet feeder configurations to be persisted and restored.
    */
-  private List<PetFeederConfiguration> petFeederConfigurationList;
+  private final List<PetFeederConfiguration> petFeederConfigurationList;
 
   /**
    * Timestamp of creation of the object.
    */
-  private LocalDateTime created;
+  private final LocalDateTime created;
 
   /**
    * Constructs a ServiceState object and stores the timestamp information of the creation.
@@ -29,6 +33,7 @@ public class ServiceState implements Serializable {
   public ServiceState() {
     petFeederConfigurationList = new ArrayList<>();
     created = LocalDateTime.now();
+    logger.info("ServiceState created at {}", created);
   }
 
   /**

@@ -65,6 +65,25 @@ public interface PetFeederService {
     void switchOff(UUID id) throws IllegalParameterException, IllegalStateException;
 
     /**
+     * Fills the pet feeder with food.
+     *
+     * @param id id of the pet feeder
+     * @param amount amount of food to refill
+     * @throws IllegalParameterException if the id does not exist
+     * @throws IllegalStateException     if the pet feeder is not in a state that allows refilling
+     */
+    void refill(UUID id, int amount) throws IllegalParameterException, IllegalStateException;
+
+    /**
+     * Cleans the pet feeder.
+     *
+     * @param id id of the pet feeder
+     * @throws IllegalParameterException if the id does not exist
+     * @throws IllegalStateException     if the pet feeder is not in a state that allows cleaning
+     */
+    void clean(UUID id) throws IllegalParameterException, IllegalStateException;
+
+    /**
      * Dispenses food for the pet.
      *
      * @param id        id of the pet feeder
