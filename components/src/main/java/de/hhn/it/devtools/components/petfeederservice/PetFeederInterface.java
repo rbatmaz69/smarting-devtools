@@ -1,14 +1,11 @@
 package de.hhn.it.devtools.components.petfeederservice;
 
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
-import de.hhn.it.devtools.apis.petfeederservice.FoodType;
-import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
-import de.hhn.it.devtools.apis.petfeederservice.PetFeederListener;
-import de.hhn.it.devtools.apis.petfeederservice.State;
+import de.hhn.it.devtools.apis.petfeederservice.*;
 
 import java.time.Duration;
 import java.time.LocalTime;
-import java.util.Map;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -32,12 +29,12 @@ public interface PetFeederInterface {
 
   void clean() throws IllegalParameterException;
 
-  void scheduleFeeding(LocalTime localtime, int amount, FoodType foodtype)
+  void addFeedingTime(LocalTime localtime)
           throws IllegalParameterException, IllegalStateException;
 
-  void deleteFeeding(LocalTime localtime) throws IllegalParameterException;
+  void deleteFeedingTime(LocalTime localtime) throws IllegalParameterException;
 
-  void scheduleFeedingInterval(LocalTime intervalStart, LocalTime intervalEnd, Duration duration, int amount, FoodType foodtype)
+  void scheduleFeedingInterval(LocalTime intervalStart, LocalTime intervalEnd, Duration duration)
           throws IllegalParameterException, IllegalStateException;
 
   void deleteFeedingInterval() throws IllegalParameterException;
@@ -50,9 +47,11 @@ public interface PetFeederInterface {
 
   int getFeedCount();
 
-  Map<LocalTime, Integer> getFeedingTimes();
+  int getFillLevel();
 
-  Object[] getFeedingSchedule();
+  List<LocalTime> getFeedingTimes();
+
+  FeedingInterval getFeedingInterval();
 
   State getState();
 }
