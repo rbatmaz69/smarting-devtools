@@ -46,7 +46,7 @@ public class FeedingInterval implements Serializable {
     }
   }
   public boolean isDefined() {
-    return !feedingTimesOfInterval.isEmpty() && amountOfFoodPerIntervalStep > 0;
+    return !feedingTimesOfInterval.isEmpty();
   }
 
   public void deleteFeedingInterval() {
