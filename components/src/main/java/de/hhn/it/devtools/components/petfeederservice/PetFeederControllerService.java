@@ -44,7 +44,7 @@ public class PetFeederControllerService implements PetFeederService, AdminPetFee
     }
 
     @Override
-    public void loadState(ServiceState state) throws IllegalStateException, NullPointerException {
+    public void loadState(ServiceState state) throws NullPointerException {
       if (state == null) {
         throw new NullPointerException("State cannot be null.");
       }
@@ -167,16 +167,26 @@ public class PetFeederControllerService implements PetFeederService, AdminPetFee
 
     public void addUserListener(PetFeederUserListener listener) {
       if (listener == null) {
-         throw new IllegalArgumentException("Listener cannot be null.");
+         throw new IllegalArgumentException("UserListener cannot be null.");
+      }
+      if (petFeederUserListener.contains(listener)) {
+          throw new IllegalArgumentException("UserListener already exists.");
       }
       petFeederUserListener.add(listener);
     }
 
     public void removeUserListener(PetFeederUserListener listener) {
       if (listener == null) {
-         throw new IllegalArgumentException("Listener cannot be null.");
+         throw new IllegalArgumentException("UserListener cannot be null.");
+      }
+    if (!petFeederUserListener.contains(listener)) {
+         throw new IllegalArgumentException("listener" + listener + " not found to remove");
       }
       petFeederUserListener.remove(listener);
+    }
+
+    public List<PetFeederUserListener> getUserListeners() {
+      return Collections.unmodifiableList(petFeederUserListener);
     }
 
    private void notifyUserListeners(final Consumer<PetFeederUserListener> consumer) {

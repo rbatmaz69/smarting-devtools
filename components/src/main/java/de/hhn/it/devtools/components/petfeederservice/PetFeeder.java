@@ -79,7 +79,7 @@ public class PetFeeder implements PetFeederInterface {
   }
 
   public void dispenseFood(int amount) throws IllegalParameterException, IllegalStateException {
-    if (amount < 0 || amount > CAPACITY) {
+    if (amount <= 0 || amount > CAPACITY) {
       throw new IllegalParameterException("amount must be positive and smaller than the capacity");
     }
     int newFillLevel = foodFillLevel - amount;
