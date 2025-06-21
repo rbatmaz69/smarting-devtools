@@ -28,6 +28,13 @@ public interface AdminPetFeederService {
     void removePetFeeder(UUID feederId) throws IllegalParameterException;
 
     /**
+     * Returns a ServiceState object containing all data to be persisted.
+     *
+     * @return ServiceState object with the actual state of the service with regard to persistence
+     */
+    ServiceState getStateForSave();
+
+    /**
      * Loads persisted data into the service.
      *
      * @param state ServiceState object containing persisted state information

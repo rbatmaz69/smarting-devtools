@@ -55,7 +55,7 @@ public class TestPetFeederControlServiceGoodCases {
     service.addPetFeeder(config);
     service.addPetFeeder(config2);
 
-    ServiceState state = service.getStateToSave();
+    ServiceState state = service.getStateForSave();
 
     // Check if the state is not null and contains both feeders
     Assertions.assertNotNull(state);

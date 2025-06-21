@@ -56,11 +56,11 @@ public class PetFeederControllerService implements PetFeederService, AdminPetFee
       });
       notifyUserListeners((l) -> l.onPetFeederListChanged(getPetFeeders()));
     }
-
-    public ServiceState getStateToSave() {
-      ServiceState state = new ServiceState();
-      feeders.values().forEach(feeder -> state.addConfiguration(feeder.getConfiguration()));
-      return state;
+    @Override
+    public ServiceState getStateForSave() {
+        ServiceState state = new ServiceState();
+        feeders.values().forEach(feeder -> state.addConfiguration(feeder.getConfiguration()));
+        return state;
     }
 
     @Override
