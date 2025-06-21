@@ -1,4 +1,4 @@
-package de.hhn.it.devtools.components;
+package de.hhn.it.devtools.components.petfeederservice.junit;
 
 import de.hhn.it.devtools.apis.petfeederservice.FeedingInterval;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederListener;
