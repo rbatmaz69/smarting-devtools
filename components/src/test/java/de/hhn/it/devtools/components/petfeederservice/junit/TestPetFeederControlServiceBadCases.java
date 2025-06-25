@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.List;
+import java.util.UUID;
 
 public class TestPetFeederControlServiceBadCases {
 
@@ -26,8 +27,14 @@ public class TestPetFeederControlServiceBadCases {
     PetFeederConfiguration config2 = new PetFeederConfiguration("Location B", "Feeder B");
     service.addPetFeeder(config);
 
+    // Try to add a PetFeederConfiguration with the same ID
+    Assertions.assertThrows(IllegalParameterException.class, () -> service.addPetFeeder(config));
+
     // Try to remove a feeder that does not exist
     Assertions.assertThrows(IllegalParameterException.class, () -> service.removePetFeeder(config2.id()));
+
+    // Try to remove a null feeder ID
+    Assertions.assertThrows(IllegalParameterException.class, () -> service.removePetFeeder(null));
 
     List<PetFeederConfiguration> feeders = service.getPetFeeders();
 
@@ -43,6 +50,8 @@ public class TestPetFeederControlServiceBadCases {
 
     // Try to get a feeder by an invalid ID
     Assertions.assertThrows(IllegalParameterException.class, () -> service.getPetFeeder(null));
+    // Try to get a feeder by a non-existing ID
+    Assertions.assertThrows(IllegalParameterException.class, () -> service.getPetFeeder(UUID.randomUUID()));
   }
 
 
@@ -77,4 +86,3 @@ public class TestPetFeederControlServiceBadCases {
     Assertions.assertThrows(IllegalArgumentException.class, () -> service.removeUserListener(null));
   }
 }
-

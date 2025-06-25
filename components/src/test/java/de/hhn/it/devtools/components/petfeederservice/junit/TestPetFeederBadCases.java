@@ -13,7 +13,7 @@ import java.time.LocalTime;
 public class TestPetFeederBadCases {
 
     @Test
-    public void testFeedingTimeBadCase() {
+    public void testFeedingTimeBadCase() throws IllegalParameterException {
       PetFeeder petFeeder = new PetFeeder(new PetFeederConfiguration("Loc", "Name"));
 
       // Test for adding a null feeding time
@@ -21,6 +21,10 @@ public class TestPetFeederBadCases {
 
       // Test for deleting a non-existing feeding time
       Assertions.assertThrows(IllegalParameterException.class, () -> petFeeder.deleteFeedingTime(LocalTime.now()));
+
+      // Test for adding a duplicate feeding time
+      petFeeder.addFeedingTime(LocalTime.of(10, 0));
+      Assertions.assertThrows(IllegalParameterException.class, () -> petFeeder.addFeedingTime(LocalTime.of(10, 0)));
     }
 
 
@@ -133,4 +137,3 @@ public class TestPetFeederBadCases {
         Assertions.assertDoesNotThrow(petFeeder::switchOff);
     }
 }
-

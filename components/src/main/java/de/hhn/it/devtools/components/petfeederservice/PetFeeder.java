@@ -166,6 +166,8 @@ public class PetFeeder implements PetFeederInterface {
     if (!feedingTimes.contains(time)) {
       feedingTimes.add(time);
       notifyListeners(listener -> listener.newFeedingTimes(getFeedingTimes()));
+    } else {
+      throw new IllegalParameterException("Feeding time already exists: " + time);
     }
   }
 

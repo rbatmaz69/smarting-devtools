@@ -46,6 +46,23 @@ public class TestPetFeederControlServiceGoodCases {
     Assertions.assertTrue(service.getPetFeeders().isEmpty());
   }
 
+  @Test
+  public void testGetPetFeeder() throws IllegalParameterException {
+    PetFeederControllerService service = new PetFeederControllerService();
+    PetFeederConfiguration config = new PetFeederConfiguration("Location A", "Feeder A");
+    service.addPetFeeder(config);
+
+    List<PetFeederConfiguration> feeders = service.getPetFeeders();
+    Assertions.assertEquals(1, feeders.size());
+
+    PetFeederConfiguration retrievedFeeder = service.getPetFeeder(config.id());
+
+    Assertions.assertNotNull(retrievedFeeder);
+    Assertions.assertEquals(config.id(), retrievedFeeder.id());
+    Assertions.assertEquals(config.location(), retrievedFeeder.location());
+    Assertions.assertEquals(config.name(), retrievedFeeder.name());
+  }
+
 
   @Test
   public void testPetFeederServiceState() throws IllegalParameterException {

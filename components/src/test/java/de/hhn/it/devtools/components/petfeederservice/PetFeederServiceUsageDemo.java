@@ -93,8 +93,5 @@ public class PetFeederServiceUsageDemo {
 
     configuration1 = petFeederControllerService.getPetFeeder(petFeederId1);
     logger.debug("" + configuration1);
-
-
   }
-
 }

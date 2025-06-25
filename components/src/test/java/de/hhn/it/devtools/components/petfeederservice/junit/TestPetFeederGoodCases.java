@@ -70,7 +70,7 @@ public class TestPetFeederGoodCases {
   }
 
   @Test
-  public void testFeedingAndRefill() throws IllegalParameterException, InterruptedException {
+  public void testFeedingAndRefill() throws IllegalParameterException {
     PetFeederConfiguration configuration = new PetFeederConfiguration(
         "Test Location", "feederName");
     PetFeeder petFeeder = new PetFeeder(configuration);
@@ -107,7 +107,7 @@ public class TestPetFeederGoodCases {
     Assertions.assertEquals("ACTIVE", petFeeder.getState().name());
 
     petFeeder.clean();
-    Assertions.assertEquals("SCHEDULED", petFeeder.getState().name());
+    Assertions.assertEquals("SCHEDULING", petFeeder.getState().name());
     Thread.sleep(5000);
     Assertions.assertEquals("ACTIVE", petFeeder.getState().name());
 
