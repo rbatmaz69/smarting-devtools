@@ -21,7 +21,7 @@ public abstract class FeederState {
 
     public abstract void onSwitchOff() throws IllegalStateException;
 
-    public abstract void onDispenseFood(int amount) throws IllegalStateException;
+    public abstract int onDispenseFood(int amount) throws IllegalStateException;
 
     public abstract void onClean() throws IllegalStateException;
 }

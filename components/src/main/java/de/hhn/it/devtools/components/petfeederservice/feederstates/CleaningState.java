@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.components.petfeederservice.feederstates;
 
+import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.State;
 import de.hhn.it.devtools.components.petfeederservice.FeederState;
 import de.hhn.it.devtools.components.petfeederservice.PetFeeder;
@@ -9,6 +10,9 @@ import de.hhn.it.devtools.components.petfeederservice.PetFeeder;
  */
 public class CleaningState extends FeederState {
     private static final long CLEANING_TIME_MILLIS = 3000;
+
+    private boolean dispensePending = false;
+    private int pendingAmount = 0;
 
     public CleaningState(PetFeeder feeder) {
         super(feeder);
@@ -24,6 +28,13 @@ public class CleaningState extends FeederState {
                 Thread.currentThread().interrupt();
             }
             feeder.setFeederState(new ReadyState(feeder));
+            if (dispensePending) {
+                try {
+                    feeder.dispenseFood(pendingAmount);
+                } catch (IllegalParameterException e) {
+                    throw new RuntimeException(e);
+                }
+            }
         }).start();
     }
 
@@ -38,8 +49,11 @@ public class CleaningState extends FeederState {
     }
 
     @Override
-    public void onDispenseFood(int amount) throws IllegalStateException {
-        throw new IllegalStateException("Feeder is currently cleaning.");
+    public int onDispenseFood(int amount) {
+        System.out.println("Feeder is cleaning, dispensing food once it is done cleaning.");
+        this.dispensePending = true;
+        this.pendingAmount = amount;
+        return 0;
     }
 
     @Override

@@ -25,8 +25,9 @@ public class ReadyState extends FeederState {
     }
 
     @Override
-    public void onDispenseFood(int amount) throws IllegalStateException {
+    public int onDispenseFood(int amount) throws IllegalStateException {
         feeder.setFeederState(new DispensingState(feeder, amount));
+        return amount;
     }
 
     @Override

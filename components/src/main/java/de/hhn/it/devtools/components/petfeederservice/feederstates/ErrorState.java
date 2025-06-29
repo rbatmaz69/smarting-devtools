@@ -25,7 +25,7 @@ public class ErrorState extends FeederState {
     }
 
     @Override
-    public void onDispenseFood(int amount) throws IllegalStateException {
+    public int onDispenseFood(int amount) throws IllegalStateException {
         throw new IllegalStateException("Feeder is in an error state.");
     }
 

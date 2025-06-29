@@ -30,7 +30,7 @@ public class SwitchOffState extends FeederState {
     }
 
     @Override
-    public void onDispenseFood(int amount) throws IllegalStateException {
+    public int onDispenseFood(int amount) throws IllegalStateException {
         logger.warn("Cannot dispense food. Feeder is switched off.");
         throw new IllegalStateException("Please switch on the feeder first.");
     }
