@@ -46,6 +46,8 @@ public class PetFeederController extends AnchorPane {
   @FXML
   Label intervalFeedingDispensedLabel;
   @FXML
+  private ToggleGroup feedingToggleGroup;
+  @FXML
   RadioButton dailyFeedingRadioButton;
   @FXML
   RadioButton intervalFeedingRadioButton;
@@ -65,20 +67,41 @@ public class PetFeederController extends AnchorPane {
   Button addIntervalFeedingTimeButton;
   @FXML
   Button DeleteFeederButton;
-  @FXML private TableView<DailyFeeding> dailyFeedingTable;
-  @FXML private TableColumn<DailyFeeding, String> dailyTimeColumn;
-  @FXML private TableColumn<DailyFeeding, String> dailyFoodDispensedColumn;
-  @FXML private TableView<IntervalFeeding> intervalFeedingTable;
-  @FXML private TableColumn<IntervalFeeding, String> intervalStartTimeColumn;
-  @FXML private TableColumn<IntervalFeeding, String> intervalEndTimeColumn;
-  @FXML private TableColumn<IntervalFeeding, String> intervalColumn;
-  @FXML private TableColumn<IntervalFeeding, String> intervalFoodDispensedColumn;
+  @FXML
+  private TableView<DailyFeeding> dailyFeedingTable;
+  @FXML
+  private TableColumn<DailyFeeding, String> dailyTimeColumn;
+  @FXML
+  private TableColumn<DailyFeeding, String> dailyFoodDispensedColumn;
+  @FXML
+  private TableView<IntervalFeeding> intervalFeedingTable;
+  @FXML
+  private TableColumn<IntervalFeeding, String> intervalStartTimeColumn;
+  @FXML
+  private TableColumn<IntervalFeeding, String> intervalEndTimeColumn;
+  @FXML
+  private TableColumn<IntervalFeeding, String> intervalColumn;
+  @FXML
+  private TableColumn<IntervalFeeding, String> intervalFoodDispensedColumn;
 
   private final ObservableList<DailyFeeding> dailyFeedings = FXCollections.observableArrayList();
   private final ObservableList<IntervalFeeding> intervalFeedings = FXCollections.observableArrayList();
 
   @FXML
   public void initialize() {
+    feedingToggleGroup = new ToggleGroup();
+    dailyFeedingRadioButton.setToggleGroup(feedingToggleGroup);
+    intervalFeedingRadioButton.setToggleGroup(feedingToggleGroup);
+
+    dailyFeedingTable.setEditable(false);
+    dailyTimeColumn.setReorderable(false);
+    dailyFoodDispensedColumn.setReorderable(false);
+    intervalFeedingTable.setEditable(false);
+    intervalStartTimeColumn.setReorderable(false);
+    intervalEndTimeColumn.setReorderable(false);
+    intervalColumn.setReorderable(false);
+    intervalFoodDispensedColumn.setReorderable(false);
+
     dailyTimeColumn.setCellValueFactory(new PropertyValueFactory<>("time"));
     dailyFoodDispensedColumn.setCellValueFactory(new PropertyValueFactory<>("foodDispensed"));
     dailyFeedingTable.setItems(dailyFeedings);
@@ -118,6 +141,9 @@ public class PetFeederController extends AnchorPane {
     stateLabel.textProperty().bind(viewModel.stateProperty().asString());
     foodTypeLabel.textProperty().bind(viewModel.foodTypeProperty().asString());
     foodCapacityLabel.textProperty().bind(viewModel.foodCapacityProperty().asString());
+    dailyFeedingTable.setItems(viewModel.dailyFeedingsProperty());
+    intervalFeedingTable.setItems(viewModel.intervalFeedingsProperty());
+    initialize();
   }
 
   private void raiseExceptionToUi(final Exception e, final String header) {

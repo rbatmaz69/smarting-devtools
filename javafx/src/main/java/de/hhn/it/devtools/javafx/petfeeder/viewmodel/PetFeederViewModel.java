@@ -2,8 +2,12 @@ package de.hhn.it.devtools.javafx.petfeeder.viewmodel;
 
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.*;
+import de.hhn.it.devtools.javafx.petfeeder.custom.DailyFeeding;
+import de.hhn.it.devtools.javafx.petfeeder.custom.IntervalFeeding;
 import javafx.application.Platform;
 import javafx.beans.property.*;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 
 public class PetFeederViewModel implements PetFeederListener {
     private static final org.slf4j.Logger logger =
@@ -17,6 +21,8 @@ public class PetFeederViewModel implements PetFeederListener {
     private final IntegerProperty foodCapacity;
     private final ObjectProperty<State> state;
     private final BooleanProperty dispenseNowButtonDisabled;
+    private final ObservableList<DailyFeeding> dailyFeedings = FXCollections.observableArrayList();
+    private final ObservableList<IntervalFeeding> intervalFeedings = FXCollections.observableArrayList();
 
     public PetFeederViewModel(final PetFeederConfiguration configuration,
                                   final PetFeederService service) {
@@ -53,6 +59,12 @@ public class PetFeederViewModel implements PetFeederListener {
     }
     public BooleanProperty dispenseNowButtonDisabledProperty() {
         return dispenseNowButtonDisabled;
+    }
+    public ObservableList<DailyFeeding> dailyFeedingsProperty() {
+        return dailyFeedings;
+    }
+    public ObservableList<IntervalFeeding> intervalFeedingsProperty() {
+        return intervalFeedings;
     }
 
     @Override

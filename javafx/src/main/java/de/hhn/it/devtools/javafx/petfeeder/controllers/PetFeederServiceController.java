@@ -1,9 +1,6 @@
 package de.hhn.it.devtools.javafx.petfeeder.controllers;
 
-import de.hhn.it.devtools.apis.petfeederservice.AdminPetFeederService;
-import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
-import de.hhn.it.devtools.apis.petfeederservice.PetFeederService;
-import de.hhn.it.devtools.apis.petfeederservice.ServiceState;
+import de.hhn.it.devtools.apis.petfeederservice.*;
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.components.petfeederservice.PetFeederControllerService;
 import de.hhn.it.devtools.javafx.petfeeder.helper.PersistenceManager;
@@ -12,6 +9,7 @@ import de.hhn.it.devtools.javafx.petfeeder.viewmodel.PetFeederViewModel;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Paths;
+import java.time.LocalTime;
 import java.util.*;
 
 import javafx.collections.FXCollections;
@@ -76,13 +74,13 @@ public class PetFeederServiceController implements Initializable {
     } else {
       try {
         PetFeederConfiguration descriptor1 =
-                new PetFeederConfiguration("kitchen", "joe");
+                new PetFeederConfiguration("kitchen", "joe", UUID.randomUUID(), 3, LocalTime.now(), FoodType.MIXED, 70, new ArrayList<>(), new FeedingInterval());
         adminPetFeederService.addPetFeeder(descriptor1);
         PetFeederConfiguration descriptor2 =
-                new PetFeederConfiguration("living room", "bello");
+                new PetFeederConfiguration("living room", "bello", UUID.randomUUID(), 2, LocalTime.now(), FoodType.WET, 80, new ArrayList<>(), new FeedingInterval());
         adminPetFeederService.addPetFeeder(descriptor2);
         PetFeederConfiguration descriptor3 =
-                new PetFeederConfiguration("bedroom", "blub blub");
+                new PetFeederConfiguration("bedroom", "blub blub", UUID.randomUUID(), 0, LocalTime.now(), FoodType.FLAKES, 100, new ArrayList<>(), new FeedingInterval());
         adminPetFeederService.addPetFeeder(descriptor3);
         configurations = petFeederService.getPetFeeders();
 
