@@ -72,7 +72,7 @@ public class PetFeederServiceUsageDemo {
     // trigger immediate feeding
     logger.debug(">>> dispense food");
     petFeederControllerService.dispenseFood(
-        petFeederId1, 50, FoodType.DRY);
+        petFeederId1, 10, FoodType.DRY);
 
     configuration1 = petFeederControllerService.getPetFeeder(petFeederId1);
     logger.debug("" + configuration1);
@@ -93,5 +93,9 @@ public class PetFeederServiceUsageDemo {
 
     configuration1 = petFeederControllerService.getPetFeeder(petFeederId1);
     logger.debug("" + configuration1);
+
+    Thread.sleep(5000);
+
+    System.exit(0);
   }
 }
