@@ -117,8 +117,7 @@ public class PetFeederController extends AnchorPane {
     locationLabel.textProperty().bind(viewModel.locationProperty());
     stateLabel.textProperty().bind(viewModel.stateProperty().asString());
     foodTypeLabel.textProperty().bind(viewModel.foodTypeProperty().asString());
-    // TODO: get the real food capacity
-    // foodCapacityLabel.textProperty().bind(viewModel.foodCapacityProperty().asString());
+    foodCapacityLabel.textProperty().bind(viewModel.foodCapacityProperty().asString());
   }
 
   private void raiseExceptionToUi(final Exception e, final String header) {

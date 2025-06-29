@@ -14,8 +14,7 @@ public class PetFeederViewModel implements PetFeederListener {
     private final StringProperty location;
     private final StringProperty name;
     private final ObjectProperty<FoodType> foodType;
-    // TODO: get the real food capacity
-    // private final IntegerProperty foodCapacity;
+    private final IntegerProperty foodCapacity;
     private final ObjectProperty<State> state;
     private final BooleanProperty dispenseNowButtonDisabled;
 
@@ -27,8 +26,7 @@ public class PetFeederViewModel implements PetFeederListener {
         location = new SimpleStringProperty(configuration.location());
         name = new SimpleStringProperty(configuration.name());
         foodType = new SimpleObjectProperty<>(configuration.foodType());
-        // TODO: get the real food capacity
-        // foodCapacity = new SimpleIntegerProperty(configuration.foodCapacity());
+        foodCapacity = new SimpleIntegerProperty(configuration.foodCapacity());
         state = new SimpleObjectProperty<>(State.INACTIVE);
         dispenseNowButtonDisabled = new SimpleBooleanProperty(true);
 
@@ -46,6 +44,9 @@ public class PetFeederViewModel implements PetFeederListener {
     }
     public ObjectProperty<FoodType> foodTypeProperty() {
         return foodType;
+    }
+    public IntegerProperty foodCapacityProperty() {
+        return foodCapacity;
     }
     public ObjectProperty<State> stateProperty() {
         return state;

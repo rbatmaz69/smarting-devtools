@@ -16,12 +16,21 @@ import java.util.UUID;
  * @param feedCount number of times the feeder has dispensed food
  * @param time time of the last feeding
  * @param foodType type of food used in the feeder
- * @param feedLevel current food level in the feeder
+ * @param foodCapacity current food level in the feeder
  * @param feedingTimes list of times when the feeder is set to feed
  * @param interval feeding interval for the pet feeder
  */
-public record PetFeederConfiguration(String location, String name, UUID id, int feedCount, LocalTime time, FoodType foodType,
-              int feedLevel, List<LocalTime> feedingTimes,  FeedingInterval interval) implements Serializable {
+public record PetFeederConfiguration(
+        String location,
+        String name,
+        UUID id,
+        int feedCount,
+        LocalTime time,
+        FoodType foodType,
+        int foodCapacity,
+        List<LocalTime> feedingTimes,
+        FeedingInterval interval
+) implements Serializable {
 
     public PetFeederConfiguration {
         Objects.requireNonNull(location, "Location cannot be null.");
@@ -39,10 +48,10 @@ public record PetFeederConfiguration(String location, String name, UUID id, int 
   }
 
   public PetFeederConfiguration withId(UUID id) {
-    return new PetFeederConfiguration(location, name, id, feedCount,time,foodType, feedLevel, feedingTimes, interval);
+    return new PetFeederConfiguration(location, name, id, feedCount,time,foodType, foodCapacity, feedingTimes, interval);
   }
 
   public PetFeederConfiguration withFeedCount(int feedCount) {
-    return new PetFeederConfiguration(location, name, id, feedCount, time,foodType, feedLevel, feedingTimes, interval);
+    return new PetFeederConfiguration(location, name, id, feedCount, time, foodType, foodCapacity, feedingTimes, interval);
   }
 }

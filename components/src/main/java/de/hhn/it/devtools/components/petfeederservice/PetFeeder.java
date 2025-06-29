@@ -24,7 +24,7 @@ public class PetFeeder implements PetFeederInterface {
   private final UUID id;
   private int feedCount;
   private final FoodType foodType;
-  private int foodFillLevel;
+  private int foodCapacity;
   private final List<LocalTime> feedingTimes;
   private final FeedingInterval feedingInterval;
   private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
@@ -36,7 +36,7 @@ public class PetFeeder implements PetFeederInterface {
     this.id = config.id();
     this.feedCount = config.feedCount();
     this.foodType = config.foodType();
-    this.foodFillLevel = config.feedLevel();
+    this.foodCapacity = config.foodCapacity();
     this.feedingInterval = config.interval();
     this.feedingTimes = config.feedingTimes();
     this.feederState = new SwitchOffState(this);
@@ -82,16 +82,16 @@ public class PetFeeder implements PetFeederInterface {
     if (amount <= 0 || amount > CAPACITY) {
       throw new IllegalParameterException("amount must be positive and smaller than the capacity");
     }
-    int newFillLevel = foodFillLevel - amount;
-    if (newFillLevel < 0) {
-      throw new IllegalParameterException("Not enough food to dispense " + amount + " units. Current fill level: " + foodFillLevel);
+    int newCapacity = foodCapacity - amount;
+    if (newCapacity < 0) {
+      throw new IllegalParameterException("Not enough food to dispense " + amount + " units. Current capacity: " + foodCapacity);
     }
     feederState.onDispenseFood(amount);
     feedCount++;
-    foodFillLevel = Math.max(0, foodFillLevel - amount);
+    foodCapacity = Math.max(0, foodCapacity - amount);
     LocalTime now = LocalTime.now().withSecond(0).withNano(0);
     notifyListeners(listener -> listener.newFeedCount(feedCount));
-    notifyListeners(listener -> listener.newFillLevel(foodFillLevel));
+    notifyListeners(listener -> listener.newFillLevel(foodCapacity));
     notifyListeners(listener -> listener.feedingEvent(id, now, amount));
   }
 
@@ -153,11 +153,11 @@ public class PetFeeder implements PetFeederInterface {
     if (amount <= 0 || amount > CAPACITY) {
       throw new IllegalParameterException("Amount must be greater than zero.");
     }
-    if (foodFillLevel + amount > CAPACITY) {
+    if (foodCapacity + amount > CAPACITY) {
       throw new IllegalParameterException("Cannot refill beyond capacity of " + CAPACITY);
     }
-    foodFillLevel += amount;
-    notifyListeners(listener -> listener.newFillLevel(foodFillLevel));
+    foodCapacity += amount;
+    notifyListeners(listener -> listener.newFillLevel(foodCapacity));
   }
 
   @Override
@@ -227,7 +227,7 @@ public class PetFeeder implements PetFeederInterface {
 
   @Override
   public int getFillLevel() {
-    return foodFillLevel;
+    return foodCapacity;
   }
 
   @Override
@@ -248,7 +248,7 @@ public class PetFeeder implements PetFeederInterface {
   @Override
   public PetFeederConfiguration getConfiguration() {
     LocalTime configTime = feedingTimes.isEmpty() ? LocalTime.MIDNIGHT : feedingTimes.getFirst();
-    return new PetFeederConfiguration(location, model, id, feedCount, configTime, foodType, foodFillLevel,
+    return new PetFeederConfiguration(location, model, id, feedCount, configTime, foodType, foodCapacity,
             feedingTimes, feedingInterval);
   }
 

@@ -25,7 +25,7 @@ public class TestPetFeederGoodCases {
     Assertions.assertEquals(petFeeder.getConfiguration().location(), location);
     Assertions.assertEquals(petFeeder.getConfiguration().name(), name);
     Assertions.assertEquals(petFeeder.getConfiguration().feedCount(), 0);
-    Assertions.assertEquals(petFeeder.getConfiguration().feedLevel(), 0);
+    Assertions.assertEquals(petFeeder.getConfiguration().foodCapacity(), 0);
     Assertions.assertTrue(petFeeder.getConfiguration().feedingTimes().isEmpty());
     Assertions.assertFalse(petFeeder.getConfiguration().interval().isDefined());
     Assertions.assertTrue(petFeeder.getConfiguration().interval().getFeedingTimesOfInterval().isEmpty());
