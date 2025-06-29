@@ -149,7 +149,7 @@ public class PetFeederServiceController implements Initializable {
       super.updateItem(item, empty);
       Label label = new Label();
       if (item != null) {
-        label.setText(item.location() + " : " + item.name());
+        label.setText(item.name());
       }
       setGraphic(label);
     }
