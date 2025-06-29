@@ -44,7 +44,7 @@ public record PetFeederConfiguration(
     }
 
   public PetFeederConfiguration(String location, String name) {
-    this(location, name, UUID.randomUUID(), 0, LocalTime.MIDNIGHT,FoodType.DRY, 0, new ArrayList<>(), new FeedingInterval());
+    this(location, name, UUID.randomUUID(), 0, LocalTime.MIDNIGHT,FoodType.DRY, 100, new ArrayList<>(), new FeedingInterval());
   }
 
   public PetFeederConfiguration withId(UUID id) {

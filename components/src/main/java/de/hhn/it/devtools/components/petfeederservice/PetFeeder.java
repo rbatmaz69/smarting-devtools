@@ -86,13 +86,15 @@ public class PetFeeder implements PetFeederInterface {
     if (newCapacity < 0) {
       throw new IllegalParameterException("Not enough food to dispense " + amount + " units. Current capacity: " + foodCapacity);
     }
-    feederState.onDispenseFood(amount);
-    feedCount++;
-    foodCapacity = Math.max(0, foodCapacity - amount);
-    LocalTime now = LocalTime.now().withSecond(0).withNano(0);
-    notifyListeners(listener -> listener.newFeedCount(feedCount));
-    notifyListeners(listener -> listener.newFillLevel(foodCapacity));
-    notifyListeners(listener -> listener.feedingEvent(id, now, amount));
+    int dispensed = feederState.onDispenseFood(amount);
+    if (dispensed > 0) {
+      feedCount++;
+      foodCapacity = Math.max(0, foodCapacity - dispensed);
+      LocalTime now = LocalTime.now().withSecond(0).withNano(0);
+      notifyListeners(listener -> listener.newFeedCount(feedCount));
+      notifyListeners(listener -> listener.newFillLevel(foodCapacity));
+      notifyListeners(listener -> listener.feedingEvent(id, now, dispensed));
+    }
   }
 
   public void startFeedingScheduler() {
