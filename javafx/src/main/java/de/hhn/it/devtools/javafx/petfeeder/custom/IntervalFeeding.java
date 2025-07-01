@@ -1,8 +1,9 @@
 package de.hhn.it.devtools.javafx.petfeeder.custom;
 
 import javafx.beans.property.SimpleStringProperty;
+import java.io.Serializable;
 
-public class IntervalFeeding {
+public class IntervalFeeding implements Serializable {
     private final SimpleStringProperty start;
     private final SimpleStringProperty end;
     private final SimpleStringProperty interval;
@@ -15,16 +16,17 @@ public class IntervalFeeding {
         this.foodDispensed = new SimpleStringProperty(foodDispensed);
     }
 
-    public String getStart() {
-        return start.get();
+    public SimpleStringProperty startProperty() {
+        return start;
     }
-    public String getEnd() {
-        return end.get();
+    public SimpleStringProperty endProperty() {
+        return end;
     }
-    public String getInterval() {
-        return interval.get();
+    public SimpleStringProperty intervalProperty() {
+        return interval;
     }
-    public String getFoodDispensed() {
-        return foodDispensed.get();
+    public SimpleStringProperty foodDispensedProperty() {
+        return foodDispensed;
     }
+    public void setFoodDispensed(String value) { foodDispensed.set(value); }
 }

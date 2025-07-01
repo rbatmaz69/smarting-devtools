@@ -12,7 +12,7 @@ public class Main extends Application {
 
     private static final org.slf4j.Logger logger =
             org.slf4j.LoggerFactory.getLogger(de.hhn.it.devtools.javafx.Main.class);
-    private final int WIDTH = 1280;
+    private final int WIDTH = 1000;
     private final int HEIGHT = 720;
 
     @Override

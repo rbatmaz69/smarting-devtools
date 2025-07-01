@@ -5,6 +5,7 @@ import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.components.petfeederservice.PetFeederControllerService;
 import de.hhn.it.devtools.javafx.petfeeder.helper.PersistenceManager;
 import de.hhn.it.devtools.javafx.petfeeder.view.PetFeederController;
+import de.hhn.it.devtools.javafx.petfeeder.view.newFeederScreenController;
 import de.hhn.it.devtools.javafx.petfeeder.viewmodel.PetFeederViewModel;
 import java.io.IOException;
 import java.net.URL;
@@ -14,14 +15,16 @@ import java.util.*;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.scene.Node;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
-import javafx.scene.control.ListCell;
-import javafx.scene.control.ListView;
+import javafx.scene.Scene;
+import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 public class PetFeederServiceController implements Initializable {
   private static final org.slf4j.Logger logger =
@@ -32,6 +35,8 @@ public class PetFeederServiceController implements Initializable {
   ListView<PetFeederConfiguration> feederListView;
   @FXML
   AnchorPane controlAnchorPane;
+  @FXML
+  Button newFeederButton;
   Node actualControlAnchorPaneNode;
   Label pleaseSelectLabel;
   List<PetFeederConfiguration> configurations;
@@ -74,7 +79,7 @@ public class PetFeederServiceController implements Initializable {
     } else {
       try {
         PetFeederConfiguration descriptor1 =
-                new PetFeederConfiguration("kitchen", "joe", UUID.randomUUID(), 3, LocalTime.now(), FoodType.MIXED, 70, new ArrayList<>(), new FeedingInterval());
+                new PetFeederConfiguration("kitchen", "joe", UUID.randomUUID(), 3, LocalTime.now(), FoodType.MIXED, 20, new ArrayList<>(), new FeedingInterval());
         adminPetFeederService.addPetFeeder(descriptor1);
         PetFeederConfiguration descriptor2 =
                 new PetFeederConfiguration("living room", "bello", UUID.randomUUID(), 2, LocalTime.now(), FoodType.WET, 80, new ArrayList<>(), new FeedingInterval());
@@ -102,10 +107,17 @@ public class PetFeederServiceController implements Initializable {
   }
 
   private PetFeederController getPetFeederController(PetFeederConfiguration configuration) {
+    if (configuration == null) {
+      return null;
+    }
     if (!id2PetFeederControllerMap.containsKey(configuration.id())) {
       PetFeederViewModel viewModel = new PetFeederViewModel(configuration, petFeederService);
-      id2PetFeederControllerMap.put(configuration.id(),
-              new PetFeederController(viewModel));
+      Runnable onDelete = () -> {
+        observableConfigurations.remove(configuration);
+        controlAnchorPane.getChildren().clear();
+        controlAnchorPane.getChildren().add(pleaseSelectLabel);
+      };
+      id2PetFeederControllerMap.put(configuration.id(), new PetFeederController(viewModel, onDelete));
     }
     return id2PetFeederControllerMap.get(configuration.id());
   }
@@ -121,11 +133,10 @@ public class PetFeederServiceController implements Initializable {
     controlAnchorPane.getChildren().add(pleaseSelectLabel);
   }
 
-  private void switchPetFeeder(final PetFeederConfiguration oldValue,
-                               final PetFeederConfiguration newValue) {
-    assert newValue != null;
-    assert newValue != oldValue;
-
+  private void switchPetFeeder(final PetFeederConfiguration oldValue, final PetFeederConfiguration newValue) {
+    if (newValue == null || newValue == oldValue) {
+      return;
+    }
     controlAnchorPane.getChildren().clear();
     actualFeeder = newValue;
     PetFeederController actualPetFeederController = getPetFeederController(newValue);
@@ -150,6 +161,27 @@ public class PetFeederServiceController implements Initializable {
         label.setText(item.name());
       }
       setGraphic(label);
+    }
+  }
+  @FXML
+  public void addNewFeeder(ActionEvent event) {
+    try {
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/petfeeder/NewFeederScreen.fxml"));
+      Runnable refreshList = () -> {
+        observableConfigurations.setAll(petFeederService.getPetFeeders());
+      };
+      newFeederScreenController newScreen = new newFeederScreenController(adminPetFeederService, refreshList);
+      loader.setControllerFactory(param -> newScreen);
+      loader.setRoot(newScreen);
+      loader.setController(newScreen);
+      Scene scene = new Scene(loader.load());
+      Stage stage = new Stage();
+      stage.setTitle("new Feeder");
+      stage.setScene(scene);
+      stage.initModality(Modality.APPLICATION_MODAL);
+      stage.showAndWait();
+    } catch (IOException e) {
+      raiseExceptionToUi(e, "Failed to open New Feeder Screen");
     }
   }
 }

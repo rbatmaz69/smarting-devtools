@@ -1,6 +1,7 @@
 package de.hhn.it.devtools.javafx.petfeeder.view;
 
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
+import de.hhn.it.devtools.apis.petfeederservice.State;
 import de.hhn.it.devtools.javafx.petfeeder.custom.DailyFeeding;
 import de.hhn.it.devtools.javafx.petfeeder.custom.IntervalFeeding;
 import de.hhn.it.devtools.javafx.petfeeder.viewmodel.PetFeederViewModel;
@@ -14,12 +15,14 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.paint.Color;
 
 public class PetFeederController extends AnchorPane {
   private static final org.slf4j.Logger logger =
       org.slf4j.LoggerFactory.getLogger(PetFeederController.class);
 
   private final PetFeederViewModel viewModel;
+  private final Runnable onDeleteCallback;
 
   @FXML
   Label nameLabel;
@@ -31,6 +34,10 @@ public class PetFeederController extends AnchorPane {
   Label foodTypeLabel;
   @FXML
   Label foodCapacityLabel;
+  @FXML
+  Label foodCapacityPercentLabel;
+  @FXML
+  Button switchPowerButton;
   @FXML
   Button dispenseNowButton;
   @FXML
@@ -54,7 +61,7 @@ public class PetFeederController extends AnchorPane {
   @FXML
   TextField dailyFeedingTimeTextField;
   @FXML
-  Button addDailyFeedingTimeButton;
+  Button dailyFeedingTimeButton;
   @FXML
   TextField intervalFeedingStartTextField;
   @FXML
@@ -64,15 +71,17 @@ public class PetFeederController extends AnchorPane {
   @FXML
   Label intervalFeedingIntervalTextFieldLabel;
   @FXML
-  Button addIntervalFeedingTimeButton;
+  Button intervalFeedingButton;
   @FXML
-  Button DeleteFeederButton;
+  Button deleteFeederButton;
   @FXML
   private TableView<DailyFeeding> dailyFeedingTable;
   @FXML
   private TableColumn<DailyFeeding, String> dailyTimeColumn;
   @FXML
   private TableColumn<DailyFeeding, String> dailyFoodDispensedColumn;
+  @FXML
+  private TableColumn<DailyFeeding, Void> dailyDeleteColumn;
   @FXML
   private TableView<IntervalFeeding> intervalFeedingTable;
   @FXML
@@ -83,9 +92,8 @@ public class PetFeederController extends AnchorPane {
   private TableColumn<IntervalFeeding, String> intervalColumn;
   @FXML
   private TableColumn<IntervalFeeding, String> intervalFoodDispensedColumn;
-
-  private final ObservableList<DailyFeeding> dailyFeedings = FXCollections.observableArrayList();
-  private final ObservableList<IntervalFeeding> intervalFeedings = FXCollections.observableArrayList();
+  @FXML
+  private TableColumn<IntervalFeeding, Void> intervalDeleteColumn;
 
   @FXML
   public void initialize() {
@@ -102,29 +110,142 @@ public class PetFeederController extends AnchorPane {
     intervalColumn.setReorderable(false);
     intervalFoodDispensedColumn.setReorderable(false);
 
-    dailyTimeColumn.setCellValueFactory(new PropertyValueFactory<>("time"));
-    dailyFoodDispensedColumn.setCellValueFactory(new PropertyValueFactory<>("foodDispensed"));
-    dailyFeedingTable.setItems(dailyFeedings);
+    dailyTimeColumn.setCellValueFactory(cellData -> cellData.getValue().timeProperty());
+    dailyFoodDispensedColumn.setCellValueFactory(cellData -> cellData.getValue().foodDispensedProperty());
+    dailyDeleteColumn.setCellFactory(col -> new TableCell<>() {
+      private final Button deleteButton = new Button("❌");
+      {
+        deleteButton.setOnAction(event -> {
+          DailyFeeding feeding = getTableView().getItems().get(getIndex());
+          viewModel.dailyFeedingsProperty().remove(feeding);
+        });
+        deleteButton.setStyle("-fx-background-color: transparent; -fx-border-style: none; -fx-padding: 0;");
+      }
+      @Override
+      protected void updateItem(Void item, boolean empty) {
+        super.updateItem(item, empty);
+        if (empty) {
+          setGraphic(null);
+        } else {
+          setGraphic(deleteButton);
+        }
+      }
+    });
 
-    intervalStartTimeColumn.setCellValueFactory(new PropertyValueFactory<>("start"));
-    intervalEndTimeColumn.setCellValueFactory(new PropertyValueFactory<>("end"));
-    intervalColumn.setCellValueFactory(new PropertyValueFactory<>("interval"));
-    intervalFoodDispensedColumn.setCellValueFactory(new PropertyValueFactory<>("foodDispensed"));
-    intervalFeedingTable.setItems(intervalFeedings);
+    dailyFeedingTable.setItems(viewModel.dailyFeedingsProperty());
+    dailyTimeColumn.setSortType(TableColumn.SortType.ASCENDING);
+    dailyTimeColumn.setComparator((t1, t2) -> {return t1.compareTo(t2);});
+    dailyFeedingTable.getSortOrder().add(dailyTimeColumn);
+    dailyFeedingTable.sort();
+    dailyFeedingTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-    // Example: add feedings
-    dailyFeedings.add(new DailyFeeding("10:00", "\uD83D\uDFE9")); //green square -> dispensed
-    dailyFeedings.add(new DailyFeeding("18:00", "\uD83D\uDFE5")); //red square -> not dispensed
-    intervalFeedings.add(new IntervalFeeding("08:00", "10:00", "120",
-            "\uD83D\uDFE9 \uD83D\uDFE9 \uD83D\uDFE8 \uD83D\uDFE5")); //green, green, yellow, red -> dispensed 2 out of 4
+    intervalStartTimeColumn.setCellValueFactory(cellData -> cellData.getValue().startProperty());
+    intervalEndTimeColumn.setCellValueFactory(cellData -> cellData.getValue().endProperty());
+    intervalColumn.setCellValueFactory(cellData -> cellData.getValue().intervalProperty());
+    intervalFoodDispensedColumn.setCellValueFactory(cellData -> cellData.getValue().foodDispensedProperty());
+    intervalDeleteColumn.setCellFactory(col -> new TableCell<>() {
+      private final Button deleteButton = new Button("❌");
+      {
+        deleteButton.setOnAction(event -> {
+          IntervalFeeding feeding = getTableView().getItems().get(getIndex());
+          viewModel.intervalFeedingsProperty().remove(feeding);
+        });
+        deleteButton.setStyle("-fx-background-color: transparent; -fx-border-style: none; -fx-padding: 0;");
+      }
+      @Override
+      protected void updateItem(Void item, boolean empty) {
+        super.updateItem(item, empty);
+        if (empty) {
+          setGraphic(null);
+        } else {
+          setGraphic(deleteButton);
+        }
+      }
+    });
+    dailyFeedingTable.setFixedCellSize(28);
+    double headerHeight = 28;
+    dailyFeedingTable.prefHeightProperty().bind(
+            javafx.beans.binding.Bindings.createDoubleBinding(() -> {
+              int rows = Math.max(1, dailyFeedingTable.getItems().size());
+              return headerHeight + rows * dailyFeedingTable.getFixedCellSize();
+            }, dailyFeedingTable.getItems())
+    );
+
+    intervalFeedingTable.setItems(viewModel.intervalFeedingsProperty());
+    intervalStartTimeColumn.setSortType(TableColumn.SortType.ASCENDING);
+    intervalStartTimeColumn.setComparator((s1, s2) -> s1.compareTo(s2));
+    intervalFeedingTable.getSortOrder().setAll(intervalStartTimeColumn);
+    intervalFeedingTable.sort();
+    intervalFeedingTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
+    adjustIntervalFoodDispensedColumnWidth();
+    viewModel.intervalFeedingsProperty().addListener((javafx.collections.ListChangeListener<IntervalFeeding>) c -> {
+      adjustIntervalFoodDispensedColumnWidth();
+    });
+
+    dailyFeedingTimeTextField.setDisable(true);
+    dailyFeedingTimeButton.setDisable(true);
+    intervalFeedingStartTextField.setDisable(true);
+    intervalFeedingEndTextField.setDisable(true);
+    intervalFeedingIntervalTextField.setDisable(true);
+    intervalFeedingButton.setDisable(true);
+    intervalFeedingIntervalTextFieldLabel.setTextFill(Color.GRAY);
+
+    foodCapacityLabel.textProperty().addListener((obs, oldText, newText) -> {
+      String text = newText.replaceAll("[^0-9]", "");
+      if (!text.isEmpty()) {
+        int value = Integer.parseInt(text);
+        if (value == 20 || value == 10 || value == 0) {
+          foodCapacityLabel.setTextFill(Color.RED);
+          foodCapacityPercentLabel.setTextFill(Color.RED);
+          raiseExceptionToUi(
+              new IllegalParameterException("Current food capacity (" + value + ") is low. Please refill."),
+              "Low Food Capacity");
+        } else {
+          foodCapacityLabel.setTextFill(Color.BLACK);
+          foodCapacityPercentLabel.setTextFill(Color.BLACK);
+        }
+      }
+    });
+    intervalFeedingTable.setFixedCellSize(28);
+    intervalFeedingTable.prefHeightProperty().bind(
+            javafx.beans.binding.Bindings.createDoubleBinding(() -> {
+              int rows = Math.max(1, intervalFeedingTable.getItems().size());
+              return headerHeight + rows * intervalFeedingTable.getFixedCellSize();
+            }, intervalFeedingTable.getItems())
+    );
+
+    viewModel.warningMessageProperty().addListener((obs, oldMsg, newMsg) -> {
+      if (newMsg != null && !newMsg.isEmpty()) {
+        raiseExceptionToUi(new IllegalStateException(newMsg), "Dispense Warning");
+        viewModel.warningMessageProperty().set("");
+      }
+    });
+    viewModel.stateProperty().addListener((obs, oldState, newState) -> {
+      if (newState == State.ACTIVE) {
+        switchPowerButton.setText("switch OFF");
+      } else if (newState == State.INACTIVE) {
+        switchPowerButton.setText("switch ON");
+      }
+      switchPowerButton.setDisable(false);
+    });
+    if (viewModel.stateProperty().get() == State.ACTIVE) {
+      switchPowerButton.setText("switch OFF");
+    } else {
+      switchPowerButton.setText("switch ON");
+    }
+    dailyFeedingTable.disableProperty().bind(dailyFeedingRadioButton.selectedProperty().not());
+    intervalFeedingTable.disableProperty().bind(intervalFeedingRadioButton.selectedProperty().not());
+    viewModel.setDailyFeedingEnabledProperty(dailyFeedingRadioButton.selectedProperty());
+    viewModel.setIntervalFeedingEnabledProperty(intervalFeedingRadioButton.selectedProperty());
   }
 
   /**
    * Constructor.
    */
-  public PetFeederController(PetFeederViewModel viewModel) {
+  public PetFeederController(PetFeederViewModel viewModel, Runnable onDeleteCallback) {
     logger.info("Creating PetFeederController for {}", viewModel);
     this.viewModel = viewModel;
+    this.onDeleteCallback = onDeleteCallback;
     FXMLLoader loader = new FXMLLoader(
             getClass().getResource("/fxml/petfeeder/PetFeederControl.fxml"));
     loader.setRoot(this);
@@ -143,7 +264,13 @@ public class PetFeederController extends AnchorPane {
     foodCapacityLabel.textProperty().bind(viewModel.foodCapacityProperty().asString());
     dailyFeedingTable.setItems(viewModel.dailyFeedingsProperty());
     intervalFeedingTable.setItems(viewModel.intervalFeedingsProperty());
-    initialize();
+    if (viewModel.stateProperty().get() != State.ACTIVE) {
+      try {
+        viewModel.switchOn();
+      } catch (IllegalParameterException e) {
+        raiseExceptionToUi(e, "Error while activating the pet feeder");
+      }
+    }
   }
 
   private void raiseExceptionToUi(final Exception e, final String header) {
@@ -154,7 +281,8 @@ public class PetFeederController extends AnchorPane {
     alert.showAndWait();
   }
 
-  public void onSwitchOn(ActionEvent event) {
+  @FXML
+  public void switchOn(ActionEvent event) {
     try {
       viewModel.switchOn();
     } catch (IllegalParameterException | IllegalStateException e) {
@@ -162,19 +290,218 @@ public class PetFeederController extends AnchorPane {
     }
   }
 
-  public void onDispenseNowButtonClicked(ActionEvent event) {
+  @FXML
+  public void switchOff(ActionEvent event) {
+    try {
+      viewModel.switchOff();
+    } catch (IllegalParameterException | IllegalStateException e) {
+      raiseExceptionToUi(e, "Error while switching off the pet feeder");
+    }
+  }
+
+  @FXML
+  public void dispenseNow(ActionEvent event) {
+    try {
+      stateLabel.textProperty().get().equals("ACTIVE");
+    } catch (IllegalStateException e) {
+      raiseExceptionToUi(e, "Make sure the pet feeder is in the ACTIVE state");
+    }
     try {
       viewModel.dispenseFood();
+      int currentCapacity = viewModel.foodCapacityProperty().get();
+      int newCapacity = Math.max(0, currentCapacity - 10);
+      viewModel.foodCapacityProperty().set(newCapacity);
+      viewModel.newFillLevel(viewModel.foodCapacityProperty().get());
     } catch (IllegalParameterException | IllegalStateException e) {
       raiseExceptionToUi(e, "Error while dispensing food");
     }
   }
 
-  public void onSwitchOff(ActionEvent event) {
+  @FXML
+  public void dailyFeedingSelected(ActionEvent event) {
+    intervalFeedingStartTextField.setDisable(true);
+    intervalFeedingEndTextField.setDisable(true);
+    intervalFeedingIntervalTextField.setDisable(true);
+    intervalFeedingButton.setDisable(true);
+    intervalFeedingIntervalTextFieldLabel.setTextFill(Color.GRAY);
+    dailyFeedingTimeTextField.setDisable(false);
+    dailyFeedingTimeButton.setDisable(false);
+  }
+
+  @FXML
+  public void intervalFeedingSelected(ActionEvent event) {
+    dailyFeedingTimeTextField.setDisable(true);
+    dailyFeedingTimeButton.setDisable(true);
+    intervalFeedingStartTextField.setDisable(false);
+    intervalFeedingEndTextField.setDisable(false);
+    intervalFeedingIntervalTextField.setDisable(false);
+    intervalFeedingButton.setDisable(false);
+    intervalFeedingIntervalTextFieldLabel.setTextFill(Color.BLACK);
+  }
+
+  @FXML
+  public void addNewDailyFeeding(ActionEvent event) {
+    String time = dailyFeedingTimeTextField.getText();
+    if (time.isEmpty() || !time.matches("\\d{2}:\\d{2}")) {
+      raiseExceptionToUi(new IllegalParameterException("Please enter the time in the format of hh:mm"),
+              "Input error");
+      return;
+    }
+    boolean exists = viewModel.dailyFeedingsProperty().stream()
+            .anyMatch(f -> f.timeProperty().get().equals(time));
+    if (exists) {
+      raiseExceptionToUi(new IllegalParameterException("This time is already scheduled for daily feeding."),
+              "Duplicate Entry");
+      return;
+    }
     try {
-      viewModel.switchOff();
+      String[] parts = time.split(":");
+      int hour = Integer.parseInt(parts[0]);
+      int minute = Integer.parseInt(parts[1]);
+      if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
+        raiseExceptionToUi(new IllegalParameterException("Time must be between 00:00 and 23:59"), "Input error");
+        return;
+      }
+    } catch (NumberFormatException e) {
+      raiseExceptionToUi(new IllegalParameterException("Invalid time format"), "Input error");
+      return;
+    }
+    viewModel.dailyFeedingsProperty().add(new DailyFeeding(time, "\uD83D\uDFE5"));
+    viewModel.scheduleDailyFeeding(time);
+    dailyFeedingTable.sort();
+    dailyFeedingTimeTextField.clear();
+  }
+
+  @FXML
+  public void addNewIntervalFeeding(ActionEvent event) {
+    String start = intervalFeedingStartTextField.getText();
+    String end = intervalFeedingEndTextField.getText();
+    String interval = intervalFeedingIntervalTextField.getText();
+
+    if (start.isEmpty() || !start.matches("\\d{2}:\\d{2}") ||
+            end.isEmpty() || !end.matches("\\d{2}:\\d{2}") ||
+            interval.isEmpty() || !interval.matches("\\d+")) {
+      raiseExceptionToUi(new IllegalParameterException("Please enter the time in the format of hh:mm and the interval as a number"),
+              "Input error");
+      return;
+    }
+    String finalStart = start;
+    String finalEnd = end;
+    try {
+      java.time.LocalTime startTime = java.time.LocalTime.parse(start);
+      java.time.LocalTime endTime = java.time.LocalTime.parse(end);
+      if (startTime.isAfter(endTime)) {
+        java.time.LocalTime temp = startTime;
+        startTime = endTime;
+        endTime = temp;
+        start = startTime.toString();
+        end = endTime.toString();
+        intervalFeedingStartTextField.setText(start);
+        intervalFeedingEndTextField.setText(end);
+      }
+    } catch (Exception e) {
+      raiseExceptionToUi(new IllegalParameterException("Invalid time format"), "Input error");
+      return;
+    }
+    boolean exists = viewModel.intervalFeedingsProperty().stream()
+            .anyMatch(f -> f.startProperty().get().equals(finalStart) && f.endProperty().get().equals(finalEnd));
+    if (exists) {
+      raiseExceptionToUi(new IllegalParameterException("This interval (start and end) is already scheduled."),
+              "Duplicate Entry");
+      return;
+    }
+    int feedingsCount = 0;
+    try {
+      java.time.LocalTime startTime = java.time.LocalTime.parse(start);
+      java.time.LocalTime endTime = java.time.LocalTime.parse(end);
+      long intervalMinutes = Long.parseLong(interval);
+      java.time.LocalTime t = startTime;
+      while (t.isBefore(endTime)) {
+        feedingsCount++;
+        t = t.plusMinutes(intervalMinutes);
+      }
+    } catch (Exception e) {
+      raiseExceptionToUi(new IllegalParameterException("Invalid time or interval format"), "Input error");
+      return;
+    }
+    StringBuilder initialSquares = new StringBuilder();
+    for (int i = 0; i < feedingsCount; i++) {
+      initialSquares.append("\uD83D\uDFE5");
+      if (i < feedingsCount - 1) initialSquares.append(" ");
+    }
+    viewModel.intervalFeedingsProperty().add(new IntervalFeeding(start, end, interval, "\uD83D\uDFE5"));
+    viewModel.scheduleIntervalFeeding(start, end, interval);
+    viewModel.intervalFeedingsProperty().getLast()
+            .setFoodDispensed(initialSquares.toString());
+    intervalFeedingTable.sort();
+    intervalFeedingStartTextField.clear();
+    intervalFeedingEndTextField.clear();
+    intervalFeedingIntervalTextField.clear();
+  }
+
+  private void adjustIntervalFoodDispensedColumnWidth() {
+    int maxSquares = viewModel.intervalFeedingsProperty().stream()
+            .mapToInt(f -> f.foodDispensedProperty().get().split(" ").length)
+            .max().orElse(1);
+    int width = maxSquares * 20;
+    intervalFoodDispensedColumn.setPrefWidth(width);
+  }
+
+  @FXML
+  public void openDeleteWindow(ActionEvent event) {
+    Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+    alert.setTitle("Delete Feeder");
+    alert.setHeaderText("Are you sure you want to delete " + viewModel.nameProperty().get() + "?");
+
+    ButtonType confirmButton = new ButtonType("Proceed", ButtonBar.ButtonData.OK_DONE);
+    ButtonType cancelButton = new ButtonType("Cancel", ButtonBar.ButtonData.CANCEL_CLOSE);
+    alert.getButtonTypes().setAll(confirmButton, cancelButton);
+
+    alert.showAndWait().ifPresent(response -> {
+      if (response == confirmButton) {
+        deleteFeeder(event);
+      }
+    });
+  }
+
+  @FXML
+  public void deleteFeeder(ActionEvent event) {
+    try {
+      viewModel.deleteFeeder();
+      if (onDeleteCallback != null) {
+        onDeleteCallback.run();
+      }
+    } catch (IllegalParameterException e) {
+      raiseExceptionToUi(e, "Error while deleting the pet feeder");
+    }
+  }
+
+  @FXML
+  public void refillFood(ActionEvent event) {
+    if (!stateLabel.textProperty().get().equals("INACTIVE")) {
+      raiseExceptionToUi(new IllegalStateException("Pet feeder must be in INACTIVE state to refill food"),
+              "Refill Error");
+      return;
+    }
+    if (viewModel.foodCapacityProperty().get() >= 100) {
+      raiseExceptionToUi(new IllegalParameterException("Food capacity is already at 100%"), "Refill Error");
+      return;
+    }
+    viewModel.foodCapacityProperty().set(100);
+  }
+
+  @FXML
+  public void switchPower(ActionEvent event) {
+    switchPowerButton.setDisable(true);
+    try {
+      if (viewModel.stateProperty().get() == State.ACTIVE) {
+        viewModel.switchOff();
+      } else if (viewModel.stateProperty().get() == State.INACTIVE) {
+        viewModel.switchOn();
+      }
     } catch (IllegalParameterException | IllegalStateException e) {
-      raiseExceptionToUi(e, "Error while switching off the pet feeder");
+      raiseExceptionToUi(e, "Error while switching power");
+      switchPowerButton.setDisable(false);
     }
   }
 }

@@ -1,8 +1,9 @@
 package de.hhn.it.devtools.javafx.petfeeder.custom;
 
 import javafx.beans.property.SimpleStringProperty;
+import java.io.Serializable;
 
-public class DailyFeeding {
+public class DailyFeeding implements Serializable {
     private final SimpleStringProperty time;
     private final SimpleStringProperty foodDispensed;
 
@@ -11,6 +12,7 @@ public class DailyFeeding {
         this.foodDispensed = new SimpleStringProperty(foodDispensed);
     }
 
-    public String getTime() { return time.get(); }
-    public String getFoodDispensed() { return foodDispensed.get(); }
+    public SimpleStringProperty timeProperty() { return time; }
+    public SimpleStringProperty foodDispensedProperty() { return foodDispensed; }
+    public void setFoodDispensed(String value) { foodDispensed.set(value); }
 }

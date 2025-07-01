@@ -31,10 +31,10 @@ public class TestPetFeederControlServiceBadCases {
     Assertions.assertThrows(IllegalParameterException.class, () -> service.addPetFeeder(config));
 
     // Try to remove a feeder that does not exist
-    Assertions.assertThrows(IllegalParameterException.class, () -> service.removePetFeeder(config2.id()));
+    Assertions.assertThrows(IllegalParameterException.class, () -> service.deletePetFeeder(config2.id()));
 
     // Try to remove a null feeder ID
-    Assertions.assertThrows(IllegalParameterException.class, () -> service.removePetFeeder(null));
+    Assertions.assertThrows(IllegalParameterException.class, () -> service.deletePetFeeder(null));
 
     List<PetFeederConfiguration> feeders = service.getPetFeeders();
 

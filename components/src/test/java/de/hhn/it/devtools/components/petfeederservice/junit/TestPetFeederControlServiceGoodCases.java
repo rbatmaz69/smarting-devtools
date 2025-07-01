@@ -34,15 +34,15 @@ public class TestPetFeederControlServiceGoodCases {
     Assertions.assertTrue(service.getPetFeeders().contains(config3));
 
     // Check if the configurations are removed correctly
-    service.removePetFeeder(config.id());
+    service.deletePetFeeder(config.id());
     Assertions.assertFalse(service.getPetFeeders().contains(config));
     Assertions.assertEquals(2, service.getPetFeeders().size());
 
-    service.removePetFeeder(config2.id());
+    service.deletePetFeeder(config2.id());
     Assertions.assertFalse(service.getPetFeeders().contains(config2));
     Assertions.assertEquals(1, service.getPetFeeders().size());
 
-    service.removePetFeeder(config3.id());
+    service.deletePetFeeder(config3.id());
     Assertions.assertTrue(service.getPetFeeders().isEmpty());
   }
 

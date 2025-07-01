@@ -24,6 +24,13 @@ public class PetFeederControllerService implements PetFeederService, AdminPetFee
       return feeders.get(id);
     }
 
+    public void deletePetFeeder(UUID feederId) throws IllegalParameterException {
+        PetFeeder feeder = getFeederById(feederId);
+        feeder.stopFeedingScheduler();
+        feeders.remove(feederId);
+        notifyUserListeners((l) -> l.onPetFeederListChanged(getPetFeeders()));
+    }
+
     @Override
     public synchronized void addPetFeeder(PetFeederConfiguration configuration) throws IllegalParameterException {
       if (configuration == null || feeders.containsKey(configuration.id())) {
@@ -32,14 +39,6 @@ public class PetFeederControllerService implements PetFeederService, AdminPetFee
       PetFeeder petFeeder = new PetFeeder(configuration);
       petFeeder.startFeedingScheduler(); // start the feeding loop
       feeders.put(configuration.id(), petFeeder);
-      notifyUserListeners((l) -> l.onPetFeederListChanged(getPetFeeders()));
-    }
-
-    @Override
-    public void removePetFeeder(UUID feederId) throws IllegalParameterException {
-      PetFeeder feeder = getFeederById(feederId);
-      feeder.stopFeedingScheduler();
-      feeders.remove(feederId);
       notifyUserListeners((l) -> l.onPetFeederListChanged(getPetFeeders()));
     }
 

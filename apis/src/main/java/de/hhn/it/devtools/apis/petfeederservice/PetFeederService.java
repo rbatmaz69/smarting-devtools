@@ -142,6 +142,14 @@ public interface PetFeederService {
     void deleteFeedingInterval(UUID id) throws IllegalParameterException;
 
     /**
+     * Deletes a pet feeder.
+     *
+     * @param feederId id of the pet feeder to be deleted
+     * @throws IllegalParameterException if the id does not exist is invalid
+     */
+    void deletePetFeeder(UUID feederId) throws IllegalParameterException;
+
+    /**
      * Returns the current state of the pet feeder.
      *
      * @param id id of the pet feeder

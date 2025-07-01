@@ -25,7 +25,7 @@ public interface AdminPetFeederService {
      * @param feederId id of the pet feeder to be removed
      * @throws IllegalParameterException if the id of the pet feeder does not exist
      */
-    void removePetFeeder(UUID feederId) throws IllegalParameterException;
+    void deletePetFeeder(UUID feederId) throws IllegalParameterException;
 
     /**
      * Returns a ServiceState object containing all data to be persisted.
