@@ -103,7 +103,7 @@ public class PetFeeder implements PetFeederInterface {
       for (LocalTime entry : feedingTimes) {
         if (now.equals(entry) && !now.equals(lastTriggeredTime)) {
           try {
-            dispenseFood(100); // Assuming a fixed amount of 100 units for each feeding
+            dispenseFood(10); // Assuming a fixed amount of 100 units for each feeding
             lastTriggeredTime = now;
             System.out.println("Feeding at scheduled time: " + now);
           } catch (Exception e) {
@@ -116,7 +116,7 @@ public class PetFeeder implements PetFeederInterface {
           LocalTime nextIntervalTime = feedingInterval.getFeedingTimesOfInterval().get(i);
           if (now.equals(nextIntervalTime) && !now.equals(lastTriggeredTime)) {
             try {
-              dispenseFood(100); // Assuming a fixed amount of 100 units for each feeding
+              dispenseFood(10); // Assuming a fixed amount of 100 units for each feeding
               lastTriggeredTime = now;
               System.out.println("Feeding at interval time: " + now);
             } catch (Exception e) {
