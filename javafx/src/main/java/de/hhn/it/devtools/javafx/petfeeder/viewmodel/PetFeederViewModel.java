@@ -204,7 +204,7 @@ public class PetFeederViewModel implements PetFeederListener {
                 long delay = Duration.between(LocalTime.now(), feedingTime).toMillis();
                 if (delay < 0) delay += TimeUnit.DAYS.toMillis(1);
 
-                final int currentIndex = feedingIndex - 1;
+                final int currentIndex = feedingIndex;
                 Runnable feedAction = () -> {
                     if (stateProperty().get() == State.ACTIVE && intervalFeedingEnabled.get()) {
                         for (IntervalFeeding intervalFeeding : intervalFeedings) {
