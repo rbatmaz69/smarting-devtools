@@ -7,6 +7,7 @@ import de.hhn.it.devtools.javafx.petfeeder.custom.IntervalFeeding;
 import de.hhn.it.devtools.javafx.petfeeder.viewmodel.PetFeederViewModel;
 import java.io.IOException;
 
+import java.time.LocalTime;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
@@ -387,7 +388,7 @@ public class PetFeederController extends AnchorPane {
   }
 
   @FXML
-  public void addNewIntervalFeeding(ActionEvent event) throws IllegalParameterException {
+  public void addNewIntervalFeeding(ActionEvent event) {
     String start = intervalFeedingStartTextField.getText();
     String end = intervalFeedingEndTextField.getText();
     String interval = intervalFeedingIntervalTextField.getText();
@@ -400,13 +401,17 @@ public class PetFeederController extends AnchorPane {
           "Input error");
       return;
     }
+
     String finalStart = start;
     String finalEnd = end;
+
     try {
-      java.time.LocalTime startTime = java.time.LocalTime.parse(start);
-      java.time.LocalTime endTime = java.time.LocalTime.parse(end);
+      LocalTime startTime = LocalTime.parse(start);
+      LocalTime endTime = LocalTime.parse(end);
+
       if (startTime.isAfter(endTime)) {
-        java.time.LocalTime temp = startTime;
+        // Tausche Start und Ende, falls falsch herum
+        LocalTime temp = startTime;
         startTime = endTime;
         endTime = temp;
         start = startTime.toString();
@@ -414,51 +419,65 @@ public class PetFeederController extends AnchorPane {
         intervalFeedingStartTextField.setText(start);
         intervalFeedingEndTextField.setText(end);
       }
-    } catch (Exception e) {
-      raiseExceptionToUi(new IllegalParameterException("Invalid time format"), "Input error");
-      return;
-    }
-    boolean exists = viewModel.intervalFeedingsProperty().stream()
-        .anyMatch(f -> f.startProperty().get().equals(finalStart) &&
-            f.endProperty().get().equals(finalEnd));
-    if (exists) {
-      raiseExceptionToUi(
-          new IllegalParameterException("This interval (start and end) is already scheduled."),
-          "Duplicate Entry");
-      return;
-    }
-    int feedingsCount = 0;
-    try {
-      java.time.LocalTime startTime = java.time.LocalTime.parse(start);
-      java.time.LocalTime endTime = java.time.LocalTime.parse(end);
+
+      boolean exists = viewModel.intervalFeedingsProperty().stream()
+          .anyMatch(f -> f.startProperty().get().equals(finalStart)
+              && f.endProperty().get().equals(finalEnd));
+
+      if (exists) {
+        raiseExceptionToUi(new IllegalParameterException(
+            "This interval (start and end) is already scheduled."), "Duplicate Entry");
+        return;
+      }
+
       long intervalMinutes = Long.parseLong(interval);
-      java.time.LocalTime t = startTime;
-      while (t.isBefore(endTime)) {
+
+      // Prüfe ob Intervall ins Zeitfenster passt
+      if (startTime.plusMinutes(intervalMinutes).isAfter(endTime)) {
+        raiseExceptionToUi(new IllegalParameterException(
+            "Interval is too large for the selected time window."), "Invalid Interval");
+        return;
+      }
+
+      int feedingsCount = 0;
+      LocalTime t = startTime.plusMinutes(intervalMinutes);
+      while (!t.isAfter(endTime)) {
         feedingsCount++;
         t = t.plusMinutes(intervalMinutes);
       }
+
+      if (feedingsCount == 0) {
+        raiseExceptionToUi(new IllegalParameterException(
+            "No feedings fit within the selected time range."), "Invalid Interval");
+        return;
+      }
+
+      // Setze die 🔴 als Start-Visualisierung
+      StringBuilder initialSquares = new StringBuilder();
+      for (int i = 0; i < feedingsCount; i++) {
+        initialSquares.append("\uD83D\uDD34");  // rot
+        if (i < feedingsCount - 1) {
+          initialSquares.append(" ");
+        }
+      }
+
+      // Nur wenn alles passt: jetzt hinzufügen und planen
+      IntervalFeeding feeding =
+          new IntervalFeeding(start, end, interval, initialSquares.toString());
+      viewModel.intervalFeedingsProperty().add(feeding);
+      viewModel.scheduleIntervalFeeding(start, end, interval);
+
+      intervalFeedingTable.sort();
+      intervalFeedingStartTextField.clear();
+      intervalFeedingEndTextField.clear();
+      intervalFeedingIntervalTextField.clear();
+
     } catch (Exception e) {
       raiseExceptionToUi(new IllegalParameterException("Invalid time or interval format"),
           "Input error");
-      return;
     }
-    StringBuilder initialSquares = new StringBuilder();
-    for (int i = 0; i < feedingsCount; i++) {
-      initialSquares.append("\uD83D\uDFE5");
-      if (i < feedingsCount - 1) {
-        initialSquares.append(" ");
-      }
-    }
-    viewModel.intervalFeedingsProperty()
-        .add(new IntervalFeeding(start, end, interval, "\uD83D\uDFE5"));
-    viewModel.scheduleIntervalFeeding(start, end, interval);
-    viewModel.intervalFeedingsProperty().getLast()
-        .setFoodDispensed(initialSquares.toString());
-    intervalFeedingTable.sort();
-    intervalFeedingStartTextField.clear();
-    intervalFeedingEndTextField.clear();
-    intervalFeedingIntervalTextField.clear();
   }
+
 
   private void adjustIntervalFoodDispensedColumnWidth() {
     int maxSquares = viewModel.intervalFeedingsProperty().stream()

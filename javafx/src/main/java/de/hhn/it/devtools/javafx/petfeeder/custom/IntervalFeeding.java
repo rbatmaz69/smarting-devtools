@@ -29,4 +29,7 @@ public class IntervalFeeding implements Serializable {
         return foodDispensed;
     }
     public void setFoodDispensed(String value) { foodDispensed.set(value); }
+    public SimpleStringProperty getFoodDispensedProperty() {
+        return foodDispensed;
+    }
 }

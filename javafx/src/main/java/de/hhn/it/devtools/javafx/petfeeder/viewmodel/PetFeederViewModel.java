@@ -4,8 +4,12 @@ import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.*;
 import de.hhn.it.devtools.javafx.petfeeder.custom.DailyFeeding;
 import de.hhn.it.devtools.javafx.petfeeder.custom.IntervalFeeding;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javafx.application.Platform;
 import javafx.beans.property.*;
 import javafx.collections.FXCollections;
@@ -16,37 +20,54 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
+// ViewModel für den PetFeeder – verwaltet UI-Zustände, Zeitpläne und Interaktionen mit dem Service
 public class PetFeederViewModel implements PetFeederListener {
+
+  // Logger zur Protokollierung
   private static final org.slf4j.Logger logger =
       org.slf4j.LoggerFactory.getLogger(PetFeederViewModel.class);
-  private final PetFeederConfiguration configuration;
-  private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-  private final ExecutorService workerPool = Executors.newCachedThreadPool();
-  // oder newFixedThreadPool(2)
-  private PetFeederService service;
 
+  // Konfiguration und Service-Referenz
+  private final PetFeederConfiguration configuration;
+  private final PetFeederService service;
+
+  // Geplanter Aufgaben-Executor für Zeitpläne (einzelner Thread)
+  private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+
+  // Für zeitversetzte Aufgaben wie Emoji-Wechsel
+  private final ExecutorService workerPool = Executors.newCachedThreadPool(); // oder fixed
+
+  // UI-bezogene Properties (Datenbindung in JavaFX)
   private final StringProperty location;
   private final StringProperty name;
   private final ObjectProperty<FoodType> foodType;
   private final IntegerProperty foodCapacity;
   private final ObjectProperty<State> state;
   private final BooleanProperty dispenseNowButtonDisabled;
+
+  // Fütterungspläne – UI-Liste für Daily / Interval
   private final ObservableList<DailyFeeding> dailyFeedings = FXCollections.observableArrayList();
   private final ObservableList<IntervalFeeding> intervalFeedings =
       FXCollections.observableArrayList();
+
+  // Aktivierungs-Flags für die verschiedenen Modi
   private BooleanProperty dailyFeedingEnabled = new SimpleBooleanProperty(true);
   private BooleanProperty intervalFeedingEnabled = new SimpleBooleanProperty(false);
+
+  // UI-Property für Warnmeldungen
   private final StringProperty warningMessage = new SimpleStringProperty();
 
   public StringProperty warningMessageProperty() {
     return warningMessage;
   }
 
+  // Konstruktor – erstellt das ViewModel und bindet an den Service
   public PetFeederViewModel(final PetFeederConfiguration configuration,
                             final PetFeederService service) {
     this.configuration = configuration;
     this.service = service;
 
+    // Initialisiere die gebundenen Properties
     location = new SimpleStringProperty(configuration.location());
     name = new SimpleStringProperty(configuration.name());
     foodType = new SimpleObjectProperty<>(configuration.foodType());
@@ -54,6 +75,7 @@ public class PetFeederViewModel implements PetFeederListener {
     state = new SimpleObjectProperty<>(State.INACTIVE);
     dispenseNowButtonDisabled = new SimpleBooleanProperty(true);
 
+    // Registriere dieses ViewModel als Callback im Service
     try {
       service.addCallback(configuration.id(), this);
     } catch (IllegalParameterException e) {
@@ -61,6 +83,7 @@ public class PetFeederViewModel implements PetFeederListener {
     }
   }
 
+  // Getter für gebundene Properties
   public StringProperty locationProperty() {
     return location;
   }
@@ -94,13 +117,14 @@ public class PetFeederViewModel implements PetFeederListener {
   }
 
   public void setDailyFeedingEnabledProperty(BooleanProperty prop) {
-    this.dailyFeedingEnabled = prop;
+    dailyFeedingEnabled = prop;
   }
 
   public void setIntervalFeedingEnabledProperty(BooleanProperty prop) {
-    this.intervalFeedingEnabled = prop;
+    intervalFeedingEnabled = prop;
   }
 
+  // Callback: Zustand vom Backend hat sich geändert
   @Override
   public void newState(final State newState) {
     Platform.runLater(() -> setState(newState));
@@ -121,28 +145,24 @@ public class PetFeederViewModel implements PetFeederListener {
     logger.info("New feeding interval: {}", feedingInterval);
   }
 
-
+  // Rückmeldung vom Service über Fütterungsereignisse
   @Override
   public void feedingEvent(final java.util.UUID feederId, final java.time.LocalTime time,
                            final int amount) {
     logger.info("Feeding event: Feeder ID: {}, Time: {}, Amount: {}", feederId, time, amount);
   }
 
+  // Aktualisiert den Gerätezustand + UI
   public void setState(final State newState) {
     state.set(newState);
-
     switch (newState) {
-      case ACTIVE, CLOSED:
-        dispenseNowButtonDisabled.set(false);
-        break;
-      case INACTIVE, ERROR, SCHEDULING, OPEN:
-        dispenseNowButtonDisabled.set(true);
-        break;
-      default:
-        logger.error("Illegal state: " + newState);
+      case ACTIVE, CLOSED -> dispenseNowButtonDisabled.set(false);
+      case INACTIVE, ERROR, SCHEDULING, OPEN -> dispenseNowButtonDisabled.set(true);
+      default -> logger.error("Illegal state: " + newState);
     }
   }
 
+  // Aktivieren/Deaktivieren des Geräts über Service
   public void switchOn() throws IllegalParameterException {
     service.switchOn(configuration.id());
   }
@@ -151,6 +171,7 @@ public class PetFeederViewModel implements PetFeederListener {
     service.switchOff(configuration.id());
   }
 
+  // Automatisches Nachfüllen bis 100
   public void refillFoodToMax() {
     int delta = 100 - foodCapacityProperty().get();
     if (delta <= 0) {
@@ -158,7 +179,7 @@ public class PetFeederViewModel implements PetFeederListener {
       return;
     }
     try {
-      service.refill(configuration.id(), delta);  // nutze Service korrekt
+      service.refill(configuration.id(), delta);
     } catch (IllegalParameterException e) {
       warningMessage.set("Refill failed: " + e.getMessage());
     }
@@ -169,25 +190,23 @@ public class PetFeederViewModel implements PetFeederListener {
     Platform.runLater(() -> foodCapacityProperty().set(fillLevel));
   }
 
-
   public void refillFood() {
     try {
       service.refill(configuration.id(), 100);
-      foodCapacityProperty().set(100); // UI synchron halten
+      foodCapacityProperty().set(100);
       warningMessage.set("Refilled to 100%");
-      logger.info("Feeder {} successfully refilled to 100%", name.get());
+      logger.info("Feeder {} successfully refilled", name.get());
     } catch (IllegalParameterException e) {
       warningMessage.set("Refill failed: " + e.getMessage());
-      logger.warn("Refill failed for {}: {}", name.get(), e.getMessage());
     }
   }
 
-
+  // Manuelles Auslösen der Fütterung
   public void dispenseFood() throws IllegalParameterException {
     service.dispenseFood(configuration.id(), 10, configuration.foodType());
-
   }
 
+  // Reinigung des Geräts
   public void clean() throws IllegalParameterException {
     service.clean(configuration.id());
   }
@@ -196,16 +215,14 @@ public class PetFeederViewModel implements PetFeederListener {
     service.deletePetFeeder(configuration.id());
   }
 
+  // Zeit für eine geplante tägliche Fütterung ändern
   public void rescheduleDailyFeeding(String oldTime, String newTime) {
-    // Alten aus Liste entfernen
     dailyFeedings.removeIf(f -> f.timeProperty().get().equals(oldTime));
-
-    // Neuen hinzufügen
-    dailyFeedings.add(new DailyFeeding(newTime, "\uD83D\uDD34")); // 🔴 Emoji zurückgesetzt
+    dailyFeedings.add(new DailyFeeding(newTime, "\uD83D\uDD34")); // 🔴
     scheduleDailyFeeding(newTime);
   }
 
-
+  // Planung der täglichen Fütterung + Emoji-Handling
   public void scheduleDailyFeeding(String time) {
     LocalTime feedingTime = LocalTime.parse(time);
     long initialDelay = Duration.between(LocalTime.now(), feedingTime).toMillis();
@@ -213,177 +230,185 @@ public class PetFeederViewModel implements PetFeederListener {
       initialDelay += TimeUnit.DAYS.toMillis(1);
     }
 
-    scheduler.scheduleAtFixedRate(() -> {
-      Platform.runLater(() -> {
+    // 1️⃣ Fütterung zur gegebenen Uhrzeit
+    scheduler.scheduleAtFixedRate(() -> Platform.runLater(() -> {
+      if (state.get() != State.ACTIVE || !dailyFeedingEnabled.get()) {
+        logger.warn("Skipping: inactive or disabled");
+        return;
+      }
 
-        if (stateProperty().get() == State.ACTIVE && dailyFeedingEnabled.get()) {
+      if (foodCapacity.get() < 10) {
+        warningMessage.set("Daily feed skipped – not enough food.");
+        return;
+      }
 
+      dailyFeedings.stream()
+          .filter(df -> df.timeProperty().get().equals(time))
+          .forEach(df -> df.setFoodDispensed("\uD83D\uDFE1")); // 🟡
 
-          if (foodCapacityProperty().get() < 10) {
-            logger.warn("Daily feed skipped – not enough food.");
-            warningMessage.set("Daily feed skipped – not enough food.");
-            return; // kein Emoji-Wechsel, keine Fütterung
-          }
+      try {
+        dispenseFood();
+      } catch (IllegalParameterException e) {
+        warningMessage.set("Daily feeding failed: " + e.getMessage());
+        return;
+      }
 
+      setState(State.OPEN);
+      foodCapacity.set(Math.max(0, foodCapacity.get() - 10));
 
-          for (DailyFeeding dailyFeeding : dailyFeedings) {
-            if (dailyFeeding.timeProperty().get().equals(time)) {
-              dailyFeeding.setFoodDispensed("\uD83D\uDFE1"); // yellow
-            }
-          }
+      // 1 Sekunde später → 🟢
+      scheduler.schedule(() -> Platform.runLater(() -> {
+        dailyFeedings.stream()
+            .filter(df -> df.timeProperty().get().equals(time))
+            .forEach(df -> df.setFoodDispensed("\uD83D\uDFE2")); // 🟢
+      }), 1, TimeUnit.SECONDS);
 
+      scheduler.schedule(() -> Platform.runLater(this::setActiveIfOpen),
+          1, TimeUnit.SECONDS);
 
-          try {
-            dispenseFood(); // kann intern auch scheitern
-          } catch (IllegalParameterException e) {
-            logger.warn("Daily feeding failed: " + e.getMessage());
-            warningMessage.set("Daily feeding failed: " + e.getMessage());
-            return; // 🟡 wurde evtl. schon gesetzt, aber keine weiteren Aktionen
-          }
+    }), initialDelay, TimeUnit.DAYS.toMillis(1), TimeUnit.MILLISECONDS);
 
-          setState(State.OPEN);
-          int currentCapacity = foodCapacityProperty().get();
-          foodCapacityProperty().set(Math.max(0, currentCapacity - 10));
+    // 2️⃣ Reset der Emojis um Mitternacht auf 🔴
+    long resetDelay = Duration.between(LocalTime.now(), LocalTime.MIDNIGHT).toMillis();
+    if (resetDelay <= 0) {
+      resetDelay += TimeUnit.DAYS.toMillis(1);
+    }
 
-          // 🟢 setzen nach 1 Sekunde
-          scheduler.schedule(() -> Platform.runLater(() -> {
-            for (DailyFeeding dailyFeeding : dailyFeedings) {
-              if (dailyFeeding.timeProperty().get().equals(time)) {
-                dailyFeeding.setFoodDispensed("\uD83D\uDFE2"); // green
-              }
-            }
-            setState(State.ACTIVE);
-          }), 1, TimeUnit.SECONDS);
-
-        } else {
-          logger.warn("Daily feeding is disabled or feeder is not active, skipping.");
-        }
-
-      });
-    }, initialDelay, TimeUnit.DAYS.toMillis(1), TimeUnit.MILLISECONDS);
+    scheduler.scheduleAtFixedRate(() -> Platform.runLater(() ->
+        dailyFeedings.stream()
+            .filter(df -> df.timeProperty().get().equals(time))
+            .forEach(df -> df.setFoodDispensed("\uD83D\uDD34")) // 🔴
+    ), resetDelay, TimeUnit.DAYS.toMillis(1), TimeUnit.MILLISECONDS);
   }
 
+  private void setActiveIfOpen() {
+    if (state.get() == State.OPEN) {
+      setState(State.ACTIVE);
+    }
+  }
 
+  // Intervallfütterung planen
   public void scheduleIntervalFeeding(String start, String end, String intervalMinutes)
       throws IllegalParameterException {
-
-
     LocalTime startTime = LocalTime.parse(start);
     LocalTime endTime = LocalTime.parse(end);
-    long interval;
-    try {
-      interval = Long.parseLong(intervalMinutes);
-    } catch (NumberFormatException nfe) {
-      throw new IllegalParameterException("Interval must be a number");
-    }
-    if (interval <= 0) {
-      throw new IllegalParameterException("Interval must be greater than 0");
+    long interval = Long.parseLong(intervalMinutes);
+
+    if (interval <= 0 || startTime.plusMinutes(interval).isAfter(endTime)) {
+      throw new IllegalParameterException("Interval doesn't fit.");
     }
 
+    // Reset um Mitternacht: alle roten Kreise setzen
+    scheduler.scheduleAtFixedRate(() -> Platform.runLater(() -> {
+      intervalFeedings.forEach(f -> {
+        long i = Long.parseLong(f.intervalProperty().get());
+        int feeds = countFeedings(startTime, endTime, i);
+        String bar = IntStream.range(0, feeds)
+            .mapToObj(n -> "\uD83D\uDD34") // 🔴
+            .collect(Collectors.joining(" "));
+        f.setFoodDispensed(bar);
+      });
+    }), initialMidnightDelay(), TimeUnit.DAYS.toMillis(1), TimeUnit.MILLISECONDS);
 
+    // Anfangszustand jetzt setzen
     int feedsPerDay = countFeedings(startTime, endTime, interval);
-
-
     Platform.runLater(() -> intervalFeedings.stream()
         .filter(f -> f.startProperty().get().equals(start)
             && f.endProperty().get().equals(end)
             && f.intervalProperty().get().equals(intervalMinutes))
-        .findFirst()
-        .ifPresent(f -> f.setFoodDispensed(
-            java.util.stream.IntStream.range(0, feedsPerDay)
-                .mapToObj(i -> "\uD83D\uDD34")
-                .collect(java.util.stream.Collectors.joining(" "))
+        .forEach(f -> f.setFoodDispensed(
+            IntStream.range(0, feedsPerDay).mapToObj(i -> "\uD83D\uDD34")
+                .collect(Collectors.joining(" "))
         )));
 
-
+    // Nächster geplanter Tick berechnen
     LocalDateTime now = LocalDateTime.now();
-    LocalDateTime next = LocalDateTime.of(now.toLocalDate(), startTime);
-
-    while (!next.isAfter(now)) {
+    LocalDateTime next = LocalDateTime.of(now.toLocalDate(), startTime).plusMinutes(interval);
+    while (next.isBefore(now) || next.toLocalTime().isAfter(endTime)) {
       next = next.plusMinutes(interval);
-      if (next.toLocalTime().isAfter(endTime)) {           // Tagesfenster überschritten
-        next = LocalDateTime.of(now.toLocalDate().plusDays(1), startTime);
+      if (next.toLocalTime().isAfter(endTime)) {
+        next = LocalDateTime.of(next.toLocalDate().plusDays(1), startTime).plusMinutes(interval);
+      }
+      if (Duration.between(now, next).toDays() > 2) {
+        throw new IllegalStateException("Feeding schedule could not be calculated.");
       }
     }
 
     long initialDelayMs = Duration.between(now, next).toMillis();
     long periodMs = Duration.ofMinutes(interval).toMillis();
 
-
+    // Fütterung starten im festen Intervall
     scheduler.scheduleAtFixedRate(() -> Platform.runLater(() -> {
-
-      LocalTime current = LocalTime.now();
-      if (current.isAfter(endTime)) {
-        return;                                         // heute nichts mehr
+      if (LocalTime.now().isAfter(endTime)) {
+        return;
       }
 
-      if (stateProperty().get() == State.ACTIVE && intervalFeedingEnabled.get()) {
+      AtomicBoolean didDispense = new AtomicBoolean(false);
+      intervalFeedings.stream()
+          .filter(f -> f.startProperty().get().equals(start)
+              && f.endProperty().get().equals(end)
+              && f.intervalProperty().get().equals(intervalMinutes))
+          .forEach(f -> {
+            String[] squares = f.foodDispensedProperty().get().split(" ");
+            for (int i = 0; i < squares.length; i++) {
+              if ("\uD83D\uDD34".equals(squares[i])) {
+                squares[i] = "\uD83D\uDFE1"; // 🟡
+                f.setFoodDispensed(String.join(" ", squares));
+                break;
+              }
+            }
 
-
-        intervalFeedings.stream()
-            .filter(f -> f.startProperty().get().equals(start)
-                && f.endProperty().get().equals(end)
-                && f.intervalProperty().get().equals(intervalMinutes))
-            .findFirst()
-            .ifPresent(f -> {
-
-              String[] squares = f.foodDispensedProperty().get().split(" ");
-              for (int i = 0; i < squares.length; i++) {
-                if (squares[i].equals("\uD83D\uDD34")) {
-                  squares[i] = "\uD83D\uDFE1";
-                  f.setFoodDispensed(String.join(" ", squares));
-
-
-                  if (foodCapacityProperty().get() < 10) {
-                    logger.warn("Feed skipped – not enough food.");
-                    warningMessage.set("Feed skipped – not enough food.");
-                    return;  // kein Farbwechsel, keine Aktion
-                  }
-
-                  try {
-                    dispenseFood(); // Service aufrufen
-                  } catch (IllegalParameterException e) {
-                    warningMessage.set("Feeding failed: " + e.getMessage());
-                    return;
-                  }
-
-
+            if (!didDispense.get()
+                && state.get() == State.ACTIVE
+                && intervalFeedingEnabled.get()) {
+              if (foodCapacity.get() < 10) {
+                warningMessage.set("Feed skipped – not enough food.");
+              } else {
+                try {
+                  dispenseFood();
+                  didDispense.set(true);
                   setState(State.OPEN);
-                  foodCapacityProperty().set(
-                      Math.max(0, foodCapacityProperty().get() - 10));
-
-
-                  /* ------- 1 s später auf 🟢 umschalten --------------- */
-                  int idx = i;
-                  workerPool.execute(() -> {
-                    try {
-                      Thread.sleep(1000);  // 1 Sekunde warten
-                    } catch (InterruptedException ignored) {
-                    }
-
-                    Platform.runLater(() -> {
-                      squares[idx] = "\uD83D\uDFE2";
-                      f.setFoodDispensed(String.join(" ", squares));
-                      setState(State.ACTIVE);
-                    });
-                  });
-
-                  break;
+                  foodCapacity.set(Math.max(0, foodCapacity.get() - 10));
+                } catch (IllegalParameterException e) {
+                  warningMessage.set("Feeding failed: " + e.getMessage());
                 }
               }
-            });
+            }
 
-      } else {
-        logger.info("Interval feed skipped – feeder inactive or disabled");
-      }
+            // 🟢 nach 1 s
+            workerPool.execute(() -> {
+              try {
+                Thread.sleep(1000);
+              } catch (InterruptedException ignored) {
+              }
+              Platform.runLater(() -> {
+                for (int i = 0; i < squares.length; i++) {
+                  if ("\uD83D\uDFE1".equals(squares[i])) {
+                    squares[i] = "\uD83D\uDFE2"; // 🟢
+                    break;
+                  }
+                }
+                f.setFoodDispensed(String.join(" ", squares));
+                if (didDispense.get()) {
+                  setState(State.ACTIVE);
+                }
+              });
+            });
+          });
 
     }), initialDelayMs, periodMs, TimeUnit.MILLISECONDS);
   }
 
+  private long initialMidnightDelay() {
+    LocalDateTime now = LocalDateTime.now();
+    return Duration.between(now, now.toLocalDate().plusDays(1).atStartOfDay()).toMillis();
+  }
+
+  // Helfer: zählt wie viele Intervall-Fütterungen ins Zeitfenster passen
   private int countFeedings(LocalTime start, LocalTime end, long intervalMinutes) {
     int count = 0;
-    LocalTime t = start;
-    while (t.isBefore(end)) {
+    LocalTime t = start.plusMinutes(intervalMinutes);
+    while (!t.isAfter(end)) {
       count++;
       t = t.plusMinutes(intervalMinutes);
     }
