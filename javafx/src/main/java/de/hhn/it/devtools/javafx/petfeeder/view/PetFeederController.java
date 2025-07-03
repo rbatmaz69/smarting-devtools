@@ -30,6 +30,8 @@ public class PetFeederController extends AnchorPane {
   @FXML
   Label locationLabel;
   @FXML
+  private Spinner<Integer> dispenseAmountSpinner;
+  @FXML
   Label stateLabel;
   @FXML
   Label foodTypeLabel;
@@ -137,6 +139,10 @@ public class PetFeederController extends AnchorPane {
         }
       }
     });
+
+    SpinnerValueFactory<Integer> valueFactory =
+        new SpinnerValueFactory.IntegerSpinnerValueFactory(10, 100, 10, 10); // min, max, initial, step
+    dispenseAmountSpinner.setValueFactory(valueFactory);
 
     dailyFeedingTable.setItems(viewModel.dailyFeedingsProperty());
     dailyTimeColumn.setSortType(TableColumn.SortType.ASCENDING);
@@ -314,20 +320,23 @@ public class PetFeederController extends AnchorPane {
     }
   }
 
+
   @FXML
   public void dispenseNow(ActionEvent event) {
     try {
-      stateLabel.textProperty().get().equals("ACTIVE");
-    } catch (IllegalStateException e) {
-      raiseExceptionToUi(e, "Make sure the pet feeder is in the ACTIVE state");
-    }
-    try {
-      viewModel.dispenseFood();  // das löst alles korrekt aus
+      if (!stateLabel.textProperty().get().equals("ACTIVE")) {
+        throw new IllegalStateException("Feeder is not active");
+      }
+
+      int amount = dispenseAmountSpinner.getValue();  // holt Menge aus Spinner
+      viewModel.dispenseFood(amount);
+
     } catch (IllegalParameterException | IllegalStateException e) {
       raiseExceptionToUi(e, "Error while dispensing food");
     }
-
   }
+
+
 
   @FXML
   public void dailyFeedingSelected(ActionEvent event) {

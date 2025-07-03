@@ -34,6 +34,8 @@ public class PetFeederViewModel implements PetFeederListener {
   // Geplanter Aufgaben-Executor für Zeitpläne (einzelner Thread)
   private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
+  private final IntegerProperty scheduledFeedAmount = new SimpleIntegerProperty(10);
+
   // Für zeitversetzte Aufgaben wie Emoji-Wechsel
   private final ExecutorService workerPool = Executors.newCachedThreadPool(); // oder fixed
 
@@ -152,6 +154,10 @@ public class PetFeederViewModel implements PetFeederListener {
     logger.info("Feeding event: Feeder ID: {}, Time: {}, Amount: {}", feederId, time, amount);
   }
 
+  public IntegerProperty scheduledFeedAmountProperty() {
+    return scheduledFeedAmount;
+  }
+
   // Aktualisiert den Gerätezustand + UI
   public void setState(final State newState) {
     state.set(newState);
@@ -202,9 +208,11 @@ public class PetFeederViewModel implements PetFeederListener {
   }
 
   // Manuelles Auslösen der Fütterung
-  public void dispenseFood() throws IllegalParameterException {
-    service.dispenseFood(configuration.id(), 10, configuration.foodType());
+  public void dispenseFood(int amount) throws IllegalParameterException {
+    service.dispenseFood(configuration.id(), amount, configuration.foodType());
   }
+
+
 
   // Reinigung des Geräts
   public void clean() throws IllegalParameterException {
@@ -247,7 +255,7 @@ public class PetFeederViewModel implements PetFeederListener {
           .forEach(df -> df.setFoodDispensed("\uD83D\uDFE1")); // 🟡
 
       try {
-        dispenseFood();
+        dispenseFood(scheduledFeedAmount.get());
       } catch (IllegalParameterException e) {
         warningMessage.set("Daily feeding failed: " + e.getMessage());
         return;
@@ -365,7 +373,7 @@ public class PetFeederViewModel implements PetFeederListener {
                 warningMessage.set("Feed skipped – not enough food.");
               } else {
                 try {
-                  dispenseFood();
+                  dispenseFood(scheduledFeedAmount.get());
                   didDispense.set(true);
                   setState(State.OPEN);
                   foodCapacity.set(Math.max(0, foodCapacity.get() - 10));

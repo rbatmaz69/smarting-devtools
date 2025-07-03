@@ -9,6 +9,9 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.control.Spinner;
+import javafx.scene.control.SpinnerValueFactory;
+
 
 import java.net.URL;
 import java.util.ResourceBundle;
@@ -18,16 +21,24 @@ public class newFeederScreenController extends GridPane implements Initializable
             org.slf4j.LoggerFactory.getLogger(PetFeederController.class);
     private final AdminPetFeederService service;
     private final Runnable refreshFeederList;
+
     @FXML
     private TextField nameTextField;
     @FXML
     private TextField locationTextField;
     @FXML
     private ComboBox<FoodType> foodTypeComboBox;
+    @FXML
+    private Spinner<Integer> dispenseAmountSpinner;
+
 
     @FXML
     public void initialize(URL location, ResourceBundle resources) {
         foodTypeComboBox.setItems(FXCollections.observableArrayList(FoodType.values()));
+        dispenseAmountSpinner.setValueFactory(
+            new SpinnerValueFactory.IntegerSpinnerValueFactory(10, 500, 10, 10)
+        );
+
     }
 
     public newFeederScreenController(AdminPetFeederService service, Runnable refreshFeederList) {

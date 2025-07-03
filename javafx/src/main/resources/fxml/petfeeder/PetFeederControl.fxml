@@ -24,6 +24,8 @@
                                 <Label text="food type: " />
                                 <Label fx:id="foodTypeLabel" text="foodType" />
                             </HBox>
+                            <Spinner fx:id="dispenseAmountSpinner" visible="false" managed="false" />
+
                             <HBox GridPane.columnIndex="1" GridPane.rowIndex="2">
                                 <Label text="state: " />
                                 <Label fx:id="stateLabel" text="state" />
@@ -122,7 +124,7 @@
                             <TextField fx:id="intervalFeedingStartTextField" prefWidth="75.0" promptText="hh:mm" />
                             <TextField fx:id="intervalFeedingEndTextField" prefHeight="26.0" prefWidth="89.0" promptText="hh:mm" />
                             <HBox>
-                                <TextField fx:id="intervalFeedingIntervalTextField" prefHeight="26.0" prefWidth="82.0" />
+                                <TextField fx:id="intervalFeedingIntervalTextField" prefWidth="75.0" />
                                 <Label fx:id="intervalFeedingIntervalTextFieldLabel" text=" minutes" />
                             </HBox>
                             <Button fx:id="intervalFeedingButton" onAction="#addNewIntervalFeeding" text="add" />
