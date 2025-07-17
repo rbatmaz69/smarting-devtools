@@ -18,7 +18,7 @@ public class Main extends Application {
   @Override
   public void start(Stage primaryStage) throws Exception {
     FXMLLoader loader =
-        new FXMLLoader(getClass().getResource("/fxml/petfeeder/PetFeederService.fxml"));
+        new FXMLLoader(getClass().getResource("/fxml/PetFeederService.fxml"));
     Parent root = loader.load();
 
     // Get the controller and inject your service
