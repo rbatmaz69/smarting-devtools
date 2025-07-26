@@ -70,23 +70,22 @@ public class PetFeederServiceController extends Controller implements Initializa
   private void loadConfigurationOrAddDemoData() throws IOException, ClassNotFoundException {
     if (persistenceManager.doesExist()) {
       ServiceState state = persistenceManager.load();
-      for (PetFeederConfiguration configuration : state.getPetFeederConfigurationList()) {
-        try {
-          adminPetFeederService.addPetFeeder(configuration);
-        } catch (IllegalParameterException e) {
-          throw new RuntimeException(e);
-        }
-      }
+      adminPetFeederService.loadState(state);
+      configurations = petFeederService.getPetFeeders();
+      observableConfigurations.setAll(configurations);
     } else {
       try {
         PetFeederConfiguration descriptor1 =
-                new PetFeederConfiguration("kitchen", "joe", UUID.randomUUID(), 3, LocalTime.now(), FoodType.MIXED, 20, new ArrayList<>(), new FeedingInterval());
+                new PetFeederConfiguration("kitchen", "joe", UUID.randomUUID(), 3, LocalTime.now(),
+                        FoodType.MIXED, 20, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
         adminPetFeederService.addPetFeeder(descriptor1);
         PetFeederConfiguration descriptor2 =
-                new PetFeederConfiguration("living room", "bello", UUID.randomUUID(), 2, LocalTime.now(), FoodType.WET, 80, new ArrayList<>(), new FeedingInterval());
+                new PetFeederConfiguration("living room", "bello", UUID.randomUUID(), 2,
+                        LocalTime.now(), FoodType.WET, 80, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
         adminPetFeederService.addPetFeeder(descriptor2);
         PetFeederConfiguration descriptor3 =
-                new PetFeederConfiguration("bedroom", "blub blub", UUID.randomUUID(), 0, LocalTime.now(), FoodType.FLAKES, 100, new ArrayList<>(), new FeedingInterval());
+                new PetFeederConfiguration("bedroom", "blub blub", UUID.randomUUID(), 0, LocalTime.now(),
+                        FoodType.FLAKES, 100, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
         adminPetFeederService.addPetFeeder(descriptor3);
         configurations = petFeederService.getPetFeeders();
 
@@ -107,12 +106,16 @@ public class PetFeederServiceController extends Controller implements Initializa
     }
   }
 
+  public Runnable getPersistenceRunnable() {
+    return this::persistCurrentState;
+  }
+
   private PetFeederController getPetFeederController(PetFeederConfiguration configuration) {
     if (configuration == null) {
       return null;
     }
     if (!id2PetFeederControllerMap.containsKey(configuration.id())) {
-      PetFeederViewModel viewModel = new PetFeederViewModel(configuration, petFeederService);
+      PetFeederViewModel viewModel = new PetFeederViewModel(configuration, petFeederService, getPersistenceRunnable());
       Runnable onDelete = () -> {
         observableConfigurations.remove(configuration);
         controlAnchorPane.getChildren().clear();
@@ -175,6 +178,7 @@ public class PetFeederServiceController extends Controller implements Initializa
       FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/petfeeder/NewFeederScreen.fxml"));
       Runnable refreshList = () -> {
         observableConfigurations.setAll(petFeederService.getPetFeeders());
+        persistCurrentState();
       };
       newFeederScreenController newScreen = new newFeederScreenController(adminPetFeederService, refreshList);
       loader.setControllerFactory(param -> newScreen);

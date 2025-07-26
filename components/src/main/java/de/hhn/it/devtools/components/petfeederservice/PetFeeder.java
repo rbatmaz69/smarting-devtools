@@ -2,7 +2,7 @@ package de.hhn.it.devtools.components.petfeederservice;
 
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.apis.petfeederservice.*;
-import de.hhn.it.devtools.components.petfeederservice.feederstates.SwitchOffState;
+import de.hhn.it.devtools.components.petfeederservice.feederstates.ReadyState;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,7 +26,7 @@ public class PetFeeder implements PetFeederInterface {
   private final FoodType foodType;
   private int foodCapacity;
   private final List<LocalTime> feedingTimes;
-  private final FeedingInterval feedingInterval;
+  private final List<FeedingInterval> feedingInterval;
   private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
   private LocalTime lastTriggeredTime = null;
 
@@ -37,9 +37,9 @@ public class PetFeeder implements PetFeederInterface {
     this.feedCount = config.feedCount();
     this.foodType = config.foodType();
     this.foodCapacity = config.foodCapacity();
-    this.feedingInterval = config.interval();
+    this.feedingInterval = config.intervals();
     this.feedingTimes = config.feedingTimes();
-    this.feederState = new SwitchOffState(this);
+    this.feederState = new ReadyState(this);
   }
 
   public State getState() {
@@ -111,24 +111,37 @@ public class PetFeeder implements PetFeederInterface {
           }
         }
       }
-      if (feedingInterval.isDefined()) {
-        for (int i = 0; i < feedingInterval.getFeedingTimesOfInterval().size(); i++) {
-          LocalTime nextIntervalTime = feedingInterval.getFeedingTimesOfInterval().get(i);
-          if (now.equals(nextIntervalTime) && !now.equals(lastTriggeredTime)) {
-            try {
-              dispenseFood(10); // Assuming a fixed amount of 100 units for each feeding
-              lastTriggeredTime = now;
-              System.out.println("Feeding at interval time: " + now);
-            } catch (Exception e) {
-              System.err.println("Error during interval feeding: " + e.getMessage());
+      for (FeedingInterval interval : feedingInterval) {
+        List<LocalTime> times = interval.getFeedingTimesOfInterval();
+        for (LocalTime time : times) {
+          scheduler.scheduleAtFixedRate(() -> {
+            for (int i = 0; i < times.size(); i++) {
+              LocalTime nextIntervalTime = times.get(i);
+              if (now.equals(nextIntervalTime) && !now.equals(lastTriggeredTime)) {
+                try {
+                  dispenseFood(10); // Assuming a fixed amount of 100 units for each feeding
+                  lastTriggeredTime = now;
+                  System.out.println("Feeding at intervals time: " + now);
+                } catch (Exception e) {
+                  System.err.println("Error during intervals feeding: " + e.getMessage());
+                }
+              }
             }
-          }
+          }, computeInitialDelay(time), TimeUnit.DAYS.toMillis(1), TimeUnit.MILLISECONDS);
         }
       }
     }, 0, 30, TimeUnit.SECONDS);
     log.info("Feeding scheduler started.");
   }
 
+  private long computeInitialDelay(LocalTime feedingTime) {
+    LocalTime now = LocalTime.now();
+    long delay = Duration.between(now, feedingTime).toMillis();
+    if (delay < 0) {
+      delay += TimeUnit.DAYS.toMillis(1);
+    }
+    return delay;
+  }
 
   public void stopFeedingScheduler() {
     scheduler.shutdownNow();
@@ -186,35 +199,34 @@ public class PetFeeder implements PetFeederInterface {
   @Override
   public void scheduleFeedingInterval(LocalTime start, LocalTime end, Duration duration) throws IllegalParameterException {
     if (start == null || end == null || duration == null) {
-      throw new IllegalParameterException("Interval values cannot be null.");
+      throw new IllegalParameterException("Invalid interval parameters.");
     }
     if (end.isBefore(start)) {
-      throw new IllegalParameterException("Interval end must be after start.");
+      throw new IllegalParameterException("End time must be after start time.");
     }
     if (duration.isNegative() || duration.isZero()) {
       throw new IllegalParameterException("Duration must be positive.");
     }
-    long intervalDuration = duration.getSeconds();
     List<LocalTime> feedingTimesOfInterval = new ArrayList<>();
-    int i = 0;
-    while (true) {
-      LocalTime newFeedingTime = start.plusSeconds(intervalDuration * i);
-      if (newFeedingTime.isBefore(end)) {
-        feedingTimesOfInterval.add(newFeedingTime);
-        i++;
-      } else {
-        break;
-      }
+    LocalTime t = start.plus(duration);
+    while (!t.isAfter(end)) {
+      feedingTimesOfInterval.add(t);
+      t = t.plus(duration);
     }
-    feedingInterval.setFeedingTimesOfInterval(feedingTimesOfInterval);
-    log.debug("Feeding times of interval: {}", feedingTimesOfInterval);
-    notifyListeners((l) -> l.newInterval(feedingInterval));
+    FeedingInterval interval = new FeedingInterval();
+    interval.setFeedingTimesOfInterval(feedingTimesOfInterval);
+    feedingInterval.add(interval);
+    log.debug("Scheduled feeding interval from {} to {} with duration {}: {}",
+            start, end, duration, feedingTimesOfInterval);
+    notifyListeners(l -> l.newInterval(interval));
   }
 
   @Override
-  public void deleteFeedingInterval(){
-    feedingInterval.deleteFeedingInterval();
-    notifyListeners((l) -> l.newInterval(feedingInterval));
+  public void deleteFeedingInterval() {
+    if (!feedingInterval.isEmpty()) {
+      FeedingInterval removed = feedingInterval.removeLast();
+      notifyListeners(l -> l.newInterval(removed));
+    }
   }
 
   @Override
@@ -238,12 +250,14 @@ public class PetFeeder implements PetFeederInterface {
     for (LocalTime time : feedingTimes) {
       list.add(time.withSecond(0).withNano(0));
     }
-    list.addAll(feedingInterval.getFeedingTimesOfInterval());
+    for (FeedingInterval interval : feedingInterval) {
+      list.addAll(interval.getFeedingTimesOfInterval());
+    }
     return list;
   }
 
   @Override
-  public FeedingInterval getFeedingInterval() {
+  public List<FeedingInterval> getFeedingInterval() {
     return feedingInterval;
   }
 
@@ -251,7 +265,7 @@ public class PetFeeder implements PetFeederInterface {
   public PetFeederConfiguration getConfiguration() {
     LocalTime configTime = feedingTimes.isEmpty() ? LocalTime.MIDNIGHT : feedingTimes.getFirst();
     return new PetFeederConfiguration(location, model, id, feedCount, configTime, foodType, foodCapacity,
-            feedingTimes, feedingInterval);
+            feedingTimes, feedingInterval, feederState.getState());
   }
 
   public String getLocation() {

@@ -8,13 +8,10 @@ import de.hhn.it.devtools.javafx.petfeeder.viewmodel.PetFeederViewModel;
 import java.io.IOException;
 
 import java.time.LocalTime;
-import javafx.collections.FXCollections;
-import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.*;
-import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
 
@@ -285,13 +282,6 @@ public class PetFeederController extends AnchorPane {
     foodCapacityLabel.textProperty().bind(viewModel.foodCapacityProperty().asString());
     dailyFeedingTable.setItems(viewModel.dailyFeedingsProperty());
     intervalFeedingTable.setItems(viewModel.intervalFeedingsProperty());
-    if (viewModel.stateProperty().get() != State.ACTIVE) {
-      try {
-        viewModel.switchOn();
-      } catch (IllegalParameterException e) {
-        raiseExceptionToUi(e, "Error while activating the pet feeder");
-      }
-    }
   }
 
   private void raiseExceptionToUi(final Exception e, final String header) {
@@ -406,7 +396,7 @@ public class PetFeederController extends AnchorPane {
         end.isEmpty() || !end.matches("\\d{2}:\\d{2}") ||
         interval.isEmpty() || !interval.matches("\\d+")) {
       raiseExceptionToUi(new IllegalParameterException(
-              "Please enter the time in the format of hh:mm and the interval as a number"),
+              "Please enter the time in the format of hh:mm and the intervals as a number"),
           "Input error");
       return;
     }
@@ -419,7 +409,6 @@ public class PetFeederController extends AnchorPane {
       LocalTime endTime = LocalTime.parse(end);
 
       if (startTime.isAfter(endTime)) {
-        // Tausche Start und Ende, falls falsch herum
         LocalTime temp = startTime;
         startTime = endTime;
         endTime = temp;
@@ -435,13 +424,12 @@ public class PetFeederController extends AnchorPane {
 
       if (exists) {
         raiseExceptionToUi(new IllegalParameterException(
-            "This interval (start and end) is already scheduled."), "Duplicate Entry");
+            "This intervals (start and end) is already scheduled."), "Duplicate Entry");
         return;
       }
 
       long intervalMinutes = Long.parseLong(interval);
 
-      // Prüfe ob Intervall ins Zeitfenster passt
       if (startTime.plusMinutes(intervalMinutes).isAfter(endTime)) {
         raiseExceptionToUi(new IllegalParameterException(
             "Interval is too large for the selected time window."), "Invalid Interval");
@@ -461,7 +449,6 @@ public class PetFeederController extends AnchorPane {
         return;
       }
 
-      // Setze die 🔴 als Start-Visualisierung
       StringBuilder initialSquares = new StringBuilder();
       for (int i = 0; i < feedingsCount; i++) {
         initialSquares.append("\uD83D\uDD34");  // rot
@@ -470,7 +457,6 @@ public class PetFeederController extends AnchorPane {
         }
       }
 
-      // Nur wenn alles passt: jetzt hinzufügen und planen
       IntervalFeeding feeding =
           new IntervalFeeding(start, end, interval, initialSquares.toString());
       viewModel.intervalFeedingsProperty().add(feeding);
@@ -480,9 +466,8 @@ public class PetFeederController extends AnchorPane {
       intervalFeedingStartTextField.clear();
       intervalFeedingEndTextField.clear();
       intervalFeedingIntervalTextField.clear();
-
     } catch (Exception e) {
-      raiseExceptionToUi(new IllegalParameterException("Invalid time or interval format"),
+      raiseExceptionToUi(new IllegalParameterException("Invalid time or intervals format"),
           "Input error");
     }
   }

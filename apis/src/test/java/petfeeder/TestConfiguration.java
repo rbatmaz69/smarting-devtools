@@ -1,8 +1,8 @@
 package petfeeder;
 
-import de.hhn.it.devtools.apis.petfeederservice.FeedingInterval;
 import de.hhn.it.devtools.apis.petfeederservice.FoodType;
 import de.hhn.it.devtools.apis.petfeederservice.PetFeederConfiguration;
+import de.hhn.it.devtools.apis.petfeederservice.State;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Assertions;
@@ -60,7 +60,7 @@ class TestConfiguration {
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> new PetFeederConfiguration("Location", "FeederName", uuid, -1, LocalTime.MIDNIGHT,
-                FoodType.DRY, 0, new ArrayList<>(), new FeedingInterval()),
+                FoodType.DRY, 0, new ArrayList<>(), new ArrayList<>(), State.ACTIVE),
         "Expected IllegalArgumentException for invalid feedCount"
     );
   }
@@ -80,7 +80,7 @@ class TestConfiguration {
   void testWithFeedCountThrowsExceptionForInvalidFeedCount() {
     UUID uuid = UUID.randomUUID();
     PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", uuid, 0, LocalTime.MIDNIGHT,
-            FoodType.DRY, 0, new ArrayList<>(), new FeedingInterval());
+            FoodType.DRY, 0, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
     Assertions.assertThrows(
         IllegalArgumentException.class,
         () -> config.withFeedCount(-1),
@@ -92,7 +92,7 @@ class TestConfiguration {
     void testCreateConfigurationWithValidParameters() {
         UUID uuid = UUID.randomUUID();
         PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", uuid , 0, LocalTime.MIDNIGHT,
-                FoodType.DRY, 0, new ArrayList<>(), new FeedingInterval());
+                FoodType.DRY, 0, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
         Assertions.assertEquals("Location", config.location());
         Assertions.assertEquals("FeederName", config.name());
         Assertions.assertEquals(uuid, config.id());
@@ -113,7 +113,7 @@ class TestConfiguration {
         UUID oldId = UUID.randomUUID();
         UUID newId = UUID.randomUUID();
         PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", oldId, 0, LocalTime.MIDNIGHT,
-                FoodType.DRY, 0, new ArrayList<>(), new FeedingInterval());
+                FoodType.DRY, 0, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
         PetFeederConfiguration updatedConfig = config.withId(newId);
         Assertions.assertEquals(newId, updatedConfig.id());
         Assertions.assertEquals("Location", updatedConfig.location());
@@ -125,7 +125,7 @@ class TestConfiguration {
     void testWithFeedCountUpdatesFeedCount() {
         UUID uuid = UUID.randomUUID();
         PetFeederConfiguration config = new PetFeederConfiguration("Location", "FeederName", uuid, 0, LocalTime.MIDNIGHT,
-                FoodType.DRY, 0, new ArrayList<>(), new FeedingInterval());
+                FoodType.DRY, 0, new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
         PetFeederConfiguration updatedConfig = config.withFeedCount(5);
         Assertions.assertEquals(5, updatedConfig.feedCount());
         Assertions.assertEquals("Location", updatedConfig.location());

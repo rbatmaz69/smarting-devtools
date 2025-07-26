@@ -31,7 +31,7 @@ public interface PetFeederListener {
     void newFeedingTimes(List<LocalTime> feedingTimes);
 
     /**
-     * Informs the listener that the feeding interval has been updated.
+     * Informs the listener that the feeding intervals has been updated.
      *
      * @param feedingInterval new feedingInterval of the petFeeder.
      */

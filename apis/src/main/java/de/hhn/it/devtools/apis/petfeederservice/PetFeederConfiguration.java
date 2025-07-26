@@ -18,7 +18,7 @@ import java.util.UUID;
  * @param foodType type of food used in the feeder
  * @param foodCapacity current food level in the feeder
  * @param feedingTimes list of times when the feeder is set to feed
- * @param interval feeding interval for the pet feeder
+ * @param intervals list of feeding intervals for the pet feeder
  */
 public record PetFeederConfiguration(
         String location,
@@ -29,7 +29,8 @@ public record PetFeederConfiguration(
         FoodType foodType,
         int foodCapacity,
         List<LocalTime> feedingTimes,
-        FeedingInterval interval
+        List<FeedingInterval> intervals,
+        State state
 ) implements Serializable {
 
     public PetFeederConfiguration {
@@ -44,14 +45,17 @@ public record PetFeederConfiguration(
     }
 
   public PetFeederConfiguration(String location, String name) {
-    this(location, name, UUID.randomUUID(), 0, LocalTime.MIDNIGHT,FoodType.DRY, 100, new ArrayList<>(), new FeedingInterval());
+    this(location, name, UUID.randomUUID(), 0, LocalTime.MIDNIGHT,FoodType.DRY, 100,
+            new ArrayList<>(), new ArrayList<>(), State.ACTIVE);
   }
 
   public PetFeederConfiguration withId(UUID id) {
-    return new PetFeederConfiguration(location, name, id, feedCount,time,foodType, foodCapacity, feedingTimes, interval);
+    return new PetFeederConfiguration(location, name, id, feedCount,time,foodType, foodCapacity, feedingTimes,
+            intervals, state);
   }
 
   public PetFeederConfiguration withFeedCount(int feedCount) {
-    return new PetFeederConfiguration(location, name, id, feedCount, time, foodType, foodCapacity, feedingTimes, interval);
+    return new PetFeederConfiguration(location, name, id, feedCount, time, foodType, foodCapacity, feedingTimes,
+            intervals, state);
   }
 }

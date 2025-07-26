@@ -27,10 +27,7 @@
 
         </GridPane>
 
-        <Button fx:id="addNewFeeder"
-                onAction="#addNewFeeder"
-                text="add"
-                alignment="BOTTOM_RIGHT"
+        <Button fx:id="addNewFeeder" onAction="#addNewFeeder" text="add" alignment="BOTTOM_RIGHT"
                 GridPane.columnIndex="2" GridPane.rowIndex="5"/>
     </children>
 </fx:root>

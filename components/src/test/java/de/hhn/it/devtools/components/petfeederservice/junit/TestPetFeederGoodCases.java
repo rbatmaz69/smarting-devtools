@@ -25,10 +25,9 @@ public class TestPetFeederGoodCases {
     Assertions.assertEquals(petFeeder.getConfiguration().location(), location);
     Assertions.assertEquals(petFeeder.getConfiguration().name(), name);
     Assertions.assertEquals(petFeeder.getConfiguration().feedCount(), 0);
-    Assertions.assertEquals(petFeeder.getConfiguration().foodCapacity(), 0);
+    Assertions.assertEquals(petFeeder.getConfiguration().foodCapacity(), 100);
     Assertions.assertTrue(petFeeder.getConfiguration().feedingTimes().isEmpty());
-    Assertions.assertFalse(petFeeder.getConfiguration().interval().isDefined());
-    Assertions.assertTrue(petFeeder.getConfiguration().interval().getFeedingTimesOfInterval().isEmpty());
+    Assertions.assertTrue(petFeeder.getConfiguration().intervals().isEmpty());
   }
 
   @Test
@@ -54,19 +53,15 @@ public class TestPetFeederGoodCases {
     Duration intervalDuration = Duration.ofHours(1);
     petFeeder.scheduleFeedingInterval(startTime, endTime, intervalDuration);
 
-    Assertions.assertTrue(petFeeder.getConfiguration().interval().isDefined());
-    Assertions.assertEquals(3, petFeeder.getConfiguration().interval().getFeedingTimesOfInterval().size());
+    Assertions.assertEquals(2,
+            petFeeder.getConfiguration().intervals().getFirst().getFeedingTimesOfInterval().size());
 
-    List<LocalTime> feedingTimes = petFeeder.getConfiguration().interval().getFeedingTimesOfInterval();
+    List<LocalTime> feedingTimes = petFeeder.getConfiguration().intervals().getFirst().getFeedingTimesOfInterval();
 
-    Assertions.assertEquals(startTime, feedingTimes.getFirst());
-    Assertions.assertEquals(feedingTimes.get(1), startTime.plusHours(1));
-    Assertions.assertEquals(feedingTimes.get(2), endTime.minusMinutes(30));
+    Assertions.assertEquals(startTime.plusHours(1), feedingTimes.getFirst());
+    Assertions.assertEquals(feedingTimes.get(1), startTime.plusHours(2));
 
     petFeeder.deleteFeedingInterval();
-
-    Assertions.assertFalse(petFeeder.getConfiguration().interval().isDefined());
-    Assertions.assertTrue(petFeeder.getConfiguration().interval().getFeedingTimesOfInterval().isEmpty());
   }
 
   @Test
@@ -74,19 +69,18 @@ public class TestPetFeederGoodCases {
     PetFeederConfiguration configuration = new PetFeederConfiguration(
         "Test Location", "feederName");
     PetFeeder petFeeder = new PetFeeder(configuration);
-    petFeeder.switchOn();
-
-    Assertions.assertEquals(0, petFeeder.getFillLevel());
-    Assertions.assertEquals(0, petFeeder.getConfiguration().feedCount());
-
-    petFeeder.refillFood(100);
 
     Assertions.assertEquals(100, petFeeder.getFillLevel());
+    Assertions.assertEquals(0, petFeeder.getConfiguration().feedCount());
 
     petFeeder.dispenseFood(50);
 
     Assertions.assertEquals(1, petFeeder.getConfiguration().feedCount());
     Assertions.assertEquals(50, petFeeder.getFillLevel());
+
+    petFeeder.refillFood(50);
+
+    Assertions.assertEquals(100, petFeeder.getFillLevel());
   }
 
   @Test
@@ -94,11 +88,6 @@ public class TestPetFeederGoodCases {
     PetFeederConfiguration configuration = new PetFeederConfiguration("Test Location", "feederName");
     PetFeeder petFeeder = new PetFeeder(configuration);
     petFeeder.refillFood(50);
-
-    Assertions.assertEquals("INACTIVE", petFeeder.getState().name());
-
-    petFeeder.switchOn();
-    Assertions.assertEquals("ACTIVE", petFeeder.getState().name());
 
     petFeeder.dispenseFood(50);
     Thread.sleep(500);

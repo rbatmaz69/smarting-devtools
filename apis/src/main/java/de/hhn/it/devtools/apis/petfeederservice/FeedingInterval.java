@@ -16,17 +16,12 @@ public class FeedingInterval implements Serializable {
   @Serial
   private static final long serialVersionUID = 1L;
   private final List<LocalTime> feedingTimesOfInterval;
-  private int amountOfFoodPerIntervalStep;
 
   public FeedingInterval() {
     this.feedingTimesOfInterval = new ArrayList<>();
-    this.amountOfFoodPerIntervalStep = 0;
     log.info("FeedingInterval initialized with empty feeding times and amount of food set to 0.");
   }
 
-  public int getAmountOfFoodPerIntervalStep() {
-    return amountOfFoodPerIntervalStep;
-  }
   public long getIntervalDefinition() {
     LocalTime firstTime = feedingTimesOfInterval.getFirst();
     LocalTime secondTime = feedingTimesOfInterval.get(1);
@@ -36,15 +31,12 @@ public class FeedingInterval implements Serializable {
   public List<LocalTime> getFeedingTimesOfInterval() {
     return feedingTimesOfInterval;
   }
+
   public void setFeedingTimesOfInterval(List<LocalTime> feedingTimesOfInterval) {
     this.feedingTimesOfInterval.clear();
     this.feedingTimesOfInterval.addAll(feedingTimesOfInterval);
   }
-  public void setAmountOfFoodPerIntervalStep(int amountOfFoodPerIntervalStep) {
-    if (amountOfFoodPerIntervalStep > 0) {
-      this.amountOfFoodPerIntervalStep = amountOfFoodPerIntervalStep;
-    }
-  }
+
   public boolean isDefined() {
     return !feedingTimesOfInterval.isEmpty();
   }

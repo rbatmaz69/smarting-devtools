@@ -117,12 +117,12 @@ public interface PetFeederService {
     void deleteFeeding(UUID id, LocalTime feedingTime) throws IllegalParameterException;
 
     /**
-     * Schedules a feeding interval, which will occur daily.
+     * Schedules a feeding intervals, which will occur daily.
      *
      * @param id            id of the pet feeder
-     * @param intervalStart start of the feeding interval
-     * @param intervalStop  stop of the feeding interval
-     * @param duration      duration between each feeding time in the interval
+     * @param intervalStart start of the feeding intervals
+     * @param intervalStop  stop of the feeding intervals
+     * @param duration      duration between each feeding time in the intervals
      * @param amount        amount of food to dispense
      * @param foodType      food type to dispense
      * @throws IllegalParameterException if the id does not exist or the amount is invalid
@@ -134,7 +134,7 @@ public interface PetFeederService {
             throws IllegalParameterException, IllegalStateException;
 
     /**
-     * Deletes a feeding interval.
+     * Deletes a feeding intervals.
      *
      * @param id id of the pet feeder
      * @throws IllegalParameterException if the id does not exist

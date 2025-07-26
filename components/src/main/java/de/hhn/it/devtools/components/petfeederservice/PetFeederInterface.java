@@ -51,7 +51,7 @@ public interface PetFeederInterface {
 
   List<LocalTime> getFeedingTimes();
 
-  FeedingInterval getFeedingInterval();
+  List<FeedingInterval> getFeedingInterval();
 
   State getState();
 }

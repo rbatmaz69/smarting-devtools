@@ -1,7 +1,6 @@
 package de.hhn.it.devtools.javafx.petfeeder.view;
 
 import de.hhn.it.devtools.apis.petfeederservice.*;
-import de.hhn.it.devtools.javafx.petfeeder.viewmodel.PetFeederViewModel;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
@@ -14,7 +13,9 @@ import javafx.scene.control.SpinnerValueFactory;
 
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.ResourceBundle;
+import java.util.UUID;
 
 public class newFeederScreenController extends GridPane implements Initializable {
     private static final org.slf4j.Logger logger =
@@ -59,10 +60,19 @@ public class newFeederScreenController extends GridPane implements Initializable
             );
         } else {
             try {
-                PetFeederConfiguration config = new PetFeederConfiguration(location, name);
+                PetFeederConfiguration config = new PetFeederConfiguration(
+                        location,
+                        name,
+                        UUID.randomUUID(),
+                        0,
+                        java.time.LocalTime.now(),
+                        foodType,
+                        100,
+                        new ArrayList<>(),
+                        new ArrayList<>(),
+                        State.ACTIVE
+                );
                 service.addPetFeeder(config);
-                PetFeederViewModel viewModel = new PetFeederViewModel(config, (PetFeederService) service);
-                viewModel.foodTypeProperty().set(foodType);
                 if (refreshFeederList != null) {
                     refreshFeederList.run();
                 }
