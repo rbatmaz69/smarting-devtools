@@ -39,6 +39,8 @@ public class PetFeederController extends AnchorPane {
   @FXML
   Button switchPowerButton;
   @FXML
+  Button cleanButton;
+  @FXML
   Button dispenseNowButton;
   @FXML
   Label dailyFeedingTimeLabel;
@@ -310,6 +312,17 @@ public class PetFeederController extends AnchorPane {
     }
   }
 
+  @FXML
+  public void clean(ActionEvent event) {
+    try {
+      if (!stateLabel.textProperty().get().equals("ACTIVE")) {
+        throw new IllegalStateException("Feeder must be ACTIVE to clean");
+      }
+      viewModel.clean();
+    } catch (IllegalParameterException | IllegalStateException e) {
+      raiseExceptionToUi(e, "Error while cleaning the pet feeder");
+    }
+  }
 
   @FXML
   public void dispenseNow(ActionEvent event) {

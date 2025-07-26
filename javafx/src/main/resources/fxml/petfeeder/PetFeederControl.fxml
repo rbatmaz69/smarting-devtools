@@ -43,6 +43,9 @@
                             <HBox GridPane.columnIndex="1" GridPane.rowIndex="3">
                                 <Button fx:id="switchPowerButton" onAction="#switchPower" text="switch ON" />
                             </HBox>
+                            <HBox GridPane.columnIndex="4" GridPane.rowIndex="3">
+                                <Button fx:id="cleanButton" onAction="#clean" text="clean" />
+                            </HBox>
                         </children>
                   <columnConstraints>
                      <ColumnConstraints />

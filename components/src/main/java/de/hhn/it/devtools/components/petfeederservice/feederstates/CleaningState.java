@@ -16,7 +16,7 @@ public class CleaningState extends FeederState {
 
     public CleaningState(PetFeeder feeder) {
         super(feeder);
-        state = State.SCHEDULING;
+        state = State.CLEANING;
         startCleaning();
     }
 

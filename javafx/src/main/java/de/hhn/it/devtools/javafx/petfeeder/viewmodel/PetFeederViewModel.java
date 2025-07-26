@@ -160,7 +160,7 @@ public class PetFeederViewModel implements PetFeederListener {
     state.set(newState);
     switch (newState) {
       case ACTIVE, CLOSED -> dispenseNowButtonDisabled.set(false);
-      case INACTIVE, ERROR, SCHEDULING, OPEN -> dispenseNowButtonDisabled.set(true);
+      case INACTIVE, ERROR, CLEANING, OPEN -> dispenseNowButtonDisabled.set(true);
       default -> logger.error("Illegal state: " + newState);
     }
     if (persistCallback != null) persistCallback.run();

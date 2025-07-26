@@ -13,9 +13,9 @@ public enum State {
      */
     ACTIVE,
     /**
-     * The PetFeeder is currently in the process of being configured.
+     * The PetFeeder is currently in the process of being cleaned.
      */
-    SCHEDULING,
+    CLEANING,
     /**
      * The PetFeeder is currently dispensing food and the door is open.
      */
