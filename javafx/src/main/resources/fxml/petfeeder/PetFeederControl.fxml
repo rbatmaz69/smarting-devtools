@@ -22,7 +22,7 @@
                                 <Label text="location: " />
                                 <Label fx:id="locationLabel" text="location" />
                             </HBox>
-                            <HBox GridPane.columnIndex="2" GridPane.rowIndex="1">
+                            <HBox GridPane.columnIndex="2" GridPane.rowIndex="1" style="-fx-padding: 0 325 0 0">
                                 <Label text="food type: " />
                                 <Label fx:id="foodTypeLabel" text="foodType" />
                             </HBox>
@@ -43,33 +43,36 @@
                             <HBox GridPane.columnIndex="1" GridPane.rowIndex="3">
                                 <Button fx:id="switchPowerButton" onAction="#switchPower" text="switch ON" />
                             </HBox>
-                            <HBox GridPane.columnIndex="4" GridPane.rowIndex="3">
+                            <HBox GridPane.columnIndex="3" GridPane.rowIndex="1">
+                                <Button fx:id="editButton" onAction="#editFeeder" text="edit" />
+                            </HBox>
+                            <HBox GridPane.columnIndex="2" GridPane.rowIndex="3">
                                 <Button fx:id="cleanButton" onAction="#clean" text="clean" />
                             </HBox>
                         </children>
-                  <columnConstraints>
-                     <ColumnConstraints />
-                     <ColumnConstraints />
-                     <ColumnConstraints />
-                  </columnConstraints>
-                  <rowConstraints>
-                     <RowConstraints />
-                     <RowConstraints />
-                     <RowConstraints />
-                     <RowConstraints />
-                  </rowConstraints>
-                    </GridPane>
-               <columnConstraints>
-                  <ColumnConstraints />
-                  <ColumnConstraints />
-                  <ColumnConstraints />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-               </rowConstraints>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                </rowConstraints>
+                </GridPane>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                </rowConstraints>
                 </GridPane>
                 <GridPane hgap="70" vgap="10">
                     <Label text="current configuration" GridPane.columnIndex="1" GridPane.rowIndex="1">
@@ -79,15 +82,15 @@
                     </Label>
                     <Button fx:id="dispenseNowButton" onAction="#dispenseNow" text="dispense now"
                             GridPane.columnIndex="2" GridPane.rowIndex="1" />
-               <columnConstraints>
-                  <ColumnConstraints />
-                  <ColumnConstraints />
-                  <ColumnConstraints />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints />
-                  <RowConstraints />
-               </rowConstraints>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints />
+                    <RowConstraints />
+                </rowConstraints>
                 </GridPane>
                 <GridPane fx:id="dailyFeedingGrid" hgap="70" vgap="10">
                     <children>
@@ -107,17 +110,17 @@
                             <Button fx:id="dailyFeedingTimeButton" onAction="#addNewDailyFeeding" text="add" />
                         </HBox>
                     </children>
-               <columnConstraints>
-                  <ColumnConstraints />
-                  <ColumnConstraints />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-               </rowConstraints>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                </rowConstraints>
                 </GridPane>
                 <GridPane fx:id="intervalFeedingGrid" hgap="70" vgap="10">
                     <children>
@@ -145,17 +148,17 @@
                             <Button fx:id="intervalFeedingButton" onAction="#addNewIntervalFeeding" text="add" />
                         </HBox>
                     </children>
-               <columnConstraints>
-                  <ColumnConstraints />
-                  <ColumnConstraints />
-               </columnConstraints>
-               <rowConstraints>
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-                  <RowConstraints />
-               </rowConstraints>
+                <columnConstraints>
+                    <ColumnConstraints />
+                    <ColumnConstraints />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                    <RowConstraints />
+                </rowConstraints>
                 </GridPane>
                 <AnchorPane pickOnBounds="false" prefHeight="40.0">
                     <Button fx:id="deleteFeederButton" onAction="#openDeleteWindow" style="-fx-padding: 8 16;"

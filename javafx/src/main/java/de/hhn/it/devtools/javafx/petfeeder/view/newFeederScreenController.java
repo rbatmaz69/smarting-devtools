@@ -11,7 +11,6 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 
-
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.ResourceBundle;
@@ -39,7 +38,6 @@ public class newFeederScreenController extends GridPane implements Initializable
         dispenseAmountSpinner.setValueFactory(
             new SpinnerValueFactory.IntegerSpinnerValueFactory(10, 500, 10, 10)
         );
-
     }
 
     public newFeederScreenController(AdminPetFeederService service, Runnable refreshFeederList) {

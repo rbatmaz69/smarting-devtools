@@ -11,9 +11,12 @@ import java.time.LocalTime;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 public class PetFeederController extends AnchorPane {
   private static final org.slf4j.Logger logger =
@@ -40,6 +43,8 @@ public class PetFeederController extends AnchorPane {
   Button switchPowerButton;
   @FXML
   Button cleanButton;
+  @FXML
+  Button editButton;
   @FXML
   Button dispenseNowButton;
   @FXML
@@ -547,6 +552,26 @@ public class PetFeederController extends AnchorPane {
     } catch (IllegalParameterException | IllegalStateException e) {
       raiseExceptionToUi(e, "Error while switching power");
       switchPowerButton.setDisable(false);
+    }
+  }
+
+  @FXML
+  public void editFeeder(ActionEvent event) {
+    try {
+      FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/petfeeder/EditFeederScreen.fxml"));
+      editFeederScreenController editScreen = new editFeederScreenController();
+      loader.setRoot(editScreen);
+      loader.setController(editScreen);
+      loader.load();
+      editScreen.setViewModel(viewModel);
+      Stage stage = new Stage();
+      editScreen.setDialogStage(stage);
+      stage.setTitle("edit Feeder " + viewModel.nameProperty().get());
+      stage.setScene(new Scene(editScreen));
+      stage.initModality(Modality.APPLICATION_MODAL);
+      stage.showAndWait();
+    } catch (IOException e) {
+      raiseExceptionToUi(e, "Failed to open Edit Feeder Screen");
     }
   }
 }
