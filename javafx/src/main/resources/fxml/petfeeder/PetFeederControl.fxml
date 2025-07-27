@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.*?>
+
+<fx:root minHeight="0.0" minWidth="0.0" prefHeight="160.0" prefWidth="100.0" type="AnchorPane"
+         xmlns="http://javafx.com/javafx/17.0.2-ea" xmlns:fx="http://javafx.com/fxml/1">
+    <children>
+        <VBox maxHeight="687.0" minHeight="687.0" minWidth="780" prefWidth="780.0">
+            <children>
+                <GridPane hgap="10" vgap="10">
+                    <Label fx:id="nameLabel" text="name" GridPane.columnIndex="1" GridPane.rowIndex="1"
+                           GridPane.rowSpan="2">
+                        <font>
+                            <Font size="50.0" />
+                        </font>
+                    </Label>
+                    <GridPane hgap="10" vgap="10" GridPane.columnIndex="2" GridPane.rowIndex="2" GridPane.rowSpan="2">
+                        <children>
+                            <HBox GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label text="location: " />
+                                <Label fx:id="locationLabel" text="location" />
+                            </HBox>
+                            <HBox GridPane.columnIndex="2" GridPane.rowIndex="1" style="-fx-padding: 0 325 0 0">
+                                <Label text="food type: " />
+                                <Label fx:id="foodTypeLabel" text="foodType" />
+                            </HBox>
+                            <Spinner fx:id="dispenseAmountSpinner" visible="false" managed="false" />
+
+                            <HBox GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                <Label text="state: " />
+                                <Label fx:id="stateLabel" text="state" />
+                            </HBox>
+                            <HBox GridPane.columnIndex="2" GridPane.rowIndex="2">
+                                <Label text="food capacity: " />
+                                <Label fx:id="foodCapacityLabel" text="foodCapacity" />
+                                <Label fx:id="foodCapacityPercentLabel" text=" %" />
+                                <Button fx:id="refillFoodButton" onAction="#refillFood"
+                                        style="-fx-background-color: transparent; -fx-border-color: transparent;"
+                                        text="↻" />
+                            </HBox>
+                            <HBox GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                <Button fx:id="switchPowerButton" onAction="#switchPower" text="switch ON" />
+                            </HBox>
+                            <HBox GridPane.columnIndex="3" GridPane.rowIndex="1">
+                                <Button fx:id="editButton" onAction="#editFeeder" text="edit" />
+                            </HBox>
+                            <HBox GridPane.columnIndex="2" GridPane.rowIndex="3">
+                                <Button fx:id="cleanButton" onAction="#clean" text="clean" />
+                            </HBox>
+                        </children>
+                </GridPane>
+                </GridPane>
+                <GridPane hgap="70" vgap="10">
+                    <Label text="current configuration" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <font>
+                            <Font size="20.0" />
+                        </font>
+                    </Label>
+                    <Button fx:id="dispenseNowButton" onAction="#dispenseNow" text="dispense now"
+                            GridPane.columnIndex="2" GridPane.rowIndex="1" />
+                </GridPane>
+                <GridPane fx:id="dailyFeedingGrid" hgap="70" vgap="10">
+                    <children>
+                        <RadioButton fx:id="dailyFeedingRadioButton" onAction="#dailyFeedingSelected"
+                                     text="daily feeding time" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <TableView fx:id="dailyFeedingTable" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <columns>
+                                <TableColumn fx:id="dailyTimeColumn" prefWidth="75.0" text="time" />
+                                <TableColumn fx:id="dailyFoodDispensedColumn" minWidth="100.0" text="food dispensed" />
+                                <TableColumn fx:id="dailyDeleteColumn" prefWidth="30.0" />
+                            </columns>
+                        </TableView>
+                        <HBox GridPane.columnIndex="1" GridPane.rowIndex="4">
+                            <TextField fx:id="dailyFeedingTimeTextField" prefWidth="75.0" promptText="hh:mm" />
+                            <Button fx:id="dailyFeedingTimeButton" onAction="#addNewDailyFeeding" text="add" />
+                        </HBox>
+                    </children>
+                </GridPane>
+                <GridPane fx:id="intervalFeedingGrid" hgap="70" vgap="10">
+                    <children>
+                        <RadioButton fx:id="intervalFeedingRadioButton" onAction="#intervalFeedingSelected"
+                                     text="interval feeding" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <TableView fx:id="intervalFeedingTable" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <columns>
+                                <TableColumn fx:id="intervalStartTimeColumn" prefWidth="75.0" text="start" />
+                                <TableColumn fx:id="intervalEndTimeColumn" prefWidth="75.0" text="end" />
+                                <TableColumn fx:id="intervalColumn" minWidth="120.0" text="interval (in minutes)" />
+                                <TableColumn fx:id="intervalFoodDispensedColumn" minWidth="100.0"
+                                             style="-fx-text-alignment: left;" text="food dispensed" />
+                                <TableColumn fx:id="intervalDeleteColumn" prefWidth="30.0" />
+                            </columns>
+                        </TableView>
+                        <HBox GridPane.columnIndex="1" GridPane.rowIndex="4">
+                            <TextField fx:id="intervalFeedingStartTextField" prefWidth="75.0" promptText="hh:mm" />
+                            <TextField fx:id="intervalFeedingEndTextField" prefWidth="75.0" promptText="hh:mm" />
+                            <HBox>
+                                <TextField fx:id="intervalFeedingIntervalTextField" prefWidth="75.0" />
+                                <Label fx:id="intervalFeedingIntervalTextFieldLabel" text=" minutes   " />
+                            </HBox>
+                            <Button fx:id="intervalFeedingButton" onAction="#addNewIntervalFeeding" text="add" />
+                        </HBox>
+                    </children>
+                </GridPane>
+                <AnchorPane pickOnBounds="false" prefHeight="40.0">
+                    <Button fx:id="deleteFeederButton" onAction="#openDeleteWindow"
+                            text="delete feeder" AnchorPane.bottomAnchor="50.0" AnchorPane.rightAnchor="5.0"
+                            AnchorPane.topAnchor="5.0" />
+                </AnchorPane>
+            </children>
+        </VBox>
+    </children>
+</fx:root>
