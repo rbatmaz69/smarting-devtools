@@ -31,6 +31,7 @@ public class PersistenceManager {
   }
 
   public void save(ServiceState state) throws IOException {
+    // Use try statement with resource to have Autoclosable functionality of the resource
     try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(file))) {
       out.writeObject(state);
     }

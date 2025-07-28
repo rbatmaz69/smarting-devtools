@@ -15,8 +15,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.paint.Color;
-import javafx.scene.text.Font;
-import javafx.scene.text.Text;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
@@ -109,9 +107,7 @@ public class PetFeederController extends AnchorPane {
     feedingToggleGroup = new ToggleGroup();
     dailyFeedingRadioButton.setToggleGroup(feedingToggleGroup);
     intervalFeedingRadioButton.setToggleGroup(feedingToggleGroup);
-    SpinnerValueFactory<Integer> valueFactory =
-            new SpinnerValueFactory.IntegerSpinnerValueFactory(10, 100, 10, 10); // min, max, initial, step
-    dispenseAmountSpinner.setValueFactory(valueFactory);
+
 
     dailyFeedingTable.setEditable(false);
     dailyTimeColumn.setReorderable(false);
@@ -127,12 +123,14 @@ public class PetFeederController extends AnchorPane {
         cellData -> cellData.getValue().foodDispensedProperty());
     dailyDeleteColumn.setCellFactory(col -> new TableCell<>() {
       private final Button deleteButton = new Button("❌");
+
       {
         deleteButton.setOnAction(event -> {
           DailyFeeding feeding = getTableView().getItems().get(getIndex());
           viewModel.dailyFeedingsProperty().remove(feeding);
         });
-        deleteButton.setStyle("-fx-background-color: transparent; -fx-border-style: none; -fx-padding: 0;");
+        deleteButton.setStyle(
+            "-fx-background-color: transparent; -fx-border-style: none; -fx-padding: 0;");
       }
 
       @Override
@@ -146,9 +144,15 @@ public class PetFeederController extends AnchorPane {
       }
     });
 
+    SpinnerValueFactory<Integer> valueFactory =
+        new SpinnerValueFactory.IntegerSpinnerValueFactory(10, 100, 10, 10); // min, max, initial, step
+    dispenseAmountSpinner.setValueFactory(valueFactory);
+
     dailyFeedingTable.setItems(viewModel.dailyFeedingsProperty());
     dailyTimeColumn.setSortType(TableColumn.SortType.ASCENDING);
-    dailyTimeColumn.setComparator(String::compareTo);
+    dailyTimeColumn.setComparator((t1, t2) -> {
+      return t1.compareTo(t2);
+    });
     dailyFeedingTable.getSortOrder().add(dailyTimeColumn);
     dailyFeedingTable.sort();
     dailyFeedingTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
@@ -191,8 +195,8 @@ public class PetFeederController extends AnchorPane {
 
     intervalFeedingTable.setItems(viewModel.intervalFeedingsProperty());
     intervalStartTimeColumn.setSortType(TableColumn.SortType.ASCENDING);
-    intervalStartTimeColumn.setComparator(String::compareTo);
-    intervalFeedingTable.getSortOrder().add(intervalStartTimeColumn);
+    intervalStartTimeColumn.setComparator((s1, s2) -> s1.compareTo(s2));
+    intervalFeedingTable.getSortOrder().setAll(intervalStartTimeColumn);
     intervalFeedingTable.sort();
     intervalFeedingTable.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
     adjustIntervalFoodDispensedColumnWidth();
@@ -208,13 +212,6 @@ public class PetFeederController extends AnchorPane {
     intervalFeedingIntervalTextField.setDisable(true);
     intervalFeedingButton.setDisable(true);
     intervalFeedingIntervalTextFieldLabel.setTextFill(Color.GRAY);
-    intervalFeedingTable.setFixedCellSize(28);
-    intervalFeedingTable.prefHeightProperty().bind(
-        javafx.beans.binding.Bindings.createDoubleBinding(() -> {
-          int rows = Math.max(1, intervalFeedingTable.getItems().size());
-          return headerHeight + rows * intervalFeedingTable.getFixedCellSize();
-        }, intervalFeedingTable.getItems())
-    );
 
     foodCapacityLabel.textProperty().addListener((obs, oldText, newText) -> {
       String text = newText.replaceAll("[^0-9]", "");
@@ -224,15 +221,22 @@ public class PetFeederController extends AnchorPane {
           foodCapacityLabel.setTextFill(Color.RED);
           foodCapacityPercentLabel.setTextFill(Color.RED);
           raiseExceptionToUi(
-                  new IllegalParameterException(
-                          "Current food capacity (" + value + ") is low. Please refill."),
-                  "Low Food Capacity");
+              new IllegalParameterException(
+                  "Current food capacity (" + value + ") is low. Please refill."),
+              "Low Food Capacity");
         } else {
           foodCapacityLabel.setTextFill(Color.BLACK);
           foodCapacityPercentLabel.setTextFill(Color.BLACK);
         }
       }
     });
+    intervalFeedingTable.setFixedCellSize(28);
+    intervalFeedingTable.prefHeightProperty().bind(
+        javafx.beans.binding.Bindings.createDoubleBinding(() -> {
+          int rows = Math.max(1, intervalFeedingTable.getItems().size());
+          return headerHeight + rows * intervalFeedingTable.getFixedCellSize();
+        }, intervalFeedingTable.getItems())
+    );
 
     viewModel.warningMessageProperty().addListener((obs, oldMsg, newMsg) -> {
       if (newMsg != null && !newMsg.isEmpty()) {
@@ -486,17 +490,13 @@ public class PetFeederController extends AnchorPane {
     }
   }
 
+
   private void adjustIntervalFoodDispensedColumnWidth() {
-    double maxWidth = 0;
-    Font font = Font.font("System", 12);
-    for (IntervalFeeding feeding : intervalFeedingTable.getItems()) {
-      String text = feeding.foodDispensedProperty().get();
-      Text helper = new Text(text);
-      helper.setFont(font);
-      maxWidth = Math.max(maxWidth, helper.getLayoutBounds().getWidth());
-    }
-    maxWidth += 32;
-    intervalFoodDispensedColumn.setPrefWidth(maxWidth);
+    int maxSquares = viewModel.intervalFeedingsProperty().stream()
+        .mapToInt(f -> f.foodDispensedProperty().get().split(" ").length)
+        .max().orElse(1);
+    int width = maxSquares * 20;
+    intervalFoodDispensedColumn.setPrefWidth(width);
   }
 
   @FXML

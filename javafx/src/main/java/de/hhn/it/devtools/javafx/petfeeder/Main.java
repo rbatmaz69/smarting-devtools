@@ -21,6 +21,7 @@ public class Main extends Application {
         new FXMLLoader(getClass().getResource("/fxml/petfeeder/PetFeederService.fxml"));
     Parent root = loader.load();
 
+    // Get the controller and inject your service
     PetFeederServiceController controller = loader.getController();
     PetFeederControllerService service = new PetFeederControllerService();
 
