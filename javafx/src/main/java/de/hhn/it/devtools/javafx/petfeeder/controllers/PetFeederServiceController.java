@@ -3,7 +3,6 @@ package de.hhn.it.devtools.javafx.petfeeder.controllers;
 import de.hhn.it.devtools.apis.petfeederservice.*;
 import de.hhn.it.devtools.apis.exceptions.IllegalParameterException;
 import de.hhn.it.devtools.components.petfeederservice.PetFeederControllerService;
-import de.hhn.it.devtools.javafx.controllers.Controller;
 import de.hhn.it.devtools.javafx.petfeeder.helper.PersistenceManager;
 import de.hhn.it.devtools.javafx.petfeeder.view.PetFeederController;
 import de.hhn.it.devtools.javafx.petfeeder.view.newFeederScreenController;
@@ -27,7 +26,7 @@ import javafx.scene.layout.AnchorPane;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-public class PetFeederServiceController extends Controller implements Initializable {
+public class PetFeederServiceController implements Initializable {
   private static final org.slf4j.Logger logger =
           org.slf4j.LoggerFactory.getLogger(PetFeederServiceController.class);
   private final PersistenceManager persistenceManager;
@@ -146,11 +145,6 @@ public class PetFeederServiceController extends Controller implements Initializa
     PetFeederController actualPetFeederController = getPetFeederController(newValue);
     actualControlAnchorPaneNode = actualPetFeederController;
     controlAnchorPane.getChildren().add(actualPetFeederController);
-
-    AnchorPane.setTopAnchor(actualPetFeederController, 0.0);
-    AnchorPane.setBottomAnchor(actualPetFeederController, 0.0);
-    AnchorPane.setLeftAnchor(actualPetFeederController, 0.0);
-    AnchorPane.setRightAnchor(actualPetFeederController, 0.0);
   }
 
   private void raiseExceptionToUi(final Exception e, final String header) {

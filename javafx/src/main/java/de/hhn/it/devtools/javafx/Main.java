@@ -57,7 +57,6 @@ public class Main extends Application {
 
     addModule("CoffeeMakerService");
     addModule("Template");
-    addModule("PetFeederService");
   }
 
   @Override

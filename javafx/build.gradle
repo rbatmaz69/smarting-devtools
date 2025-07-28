@@ -23,7 +23,6 @@ modularity.disableEffectiveArgumentsAdjustment()
 dependencies {
     implementation project (":apis")
     implementation project (":components")
-    implementation 'com.jfoenix:jfoenix:9.0.10'
     // see also the dependencies in build.gradle (root)
 
 }
