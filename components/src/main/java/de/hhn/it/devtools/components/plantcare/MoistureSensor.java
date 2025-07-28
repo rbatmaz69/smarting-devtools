@@ -138,4 +138,13 @@ public class MoistureSensor implements Sensor {
     currentHour = 0;
     lastTimestamp = LocalDateTime.now();
   }
+
+  /**
+   * Helper method to set moisture levels for the initial two plants.
+   *
+   * @param currentMoisture
+   */
+  public void setCurrentMoisture(double currentMoisture) {
+    this.currentMoisture = currentMoisture;
+  }
 }

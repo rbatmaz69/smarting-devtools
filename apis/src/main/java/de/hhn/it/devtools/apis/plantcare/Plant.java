@@ -1,7 +1,10 @@
 package de.hhn.it.devtools.apis.plantcare;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
- * Represents a plant with its name, species, moisture level, and location.
+ * Represents a plant with its name, species, moisture level, location, image path and custom care instructions.
  */
 public class Plant {
   private final String name;
@@ -22,7 +25,7 @@ public class Plant {
   public Plant(String name, PlantSpecies species, String location) {
     this.name = name;
     this.species = species;
-    this.moistureLevel = 100.0;
+    this.moistureLevel = 50.0;
     this.location = location;
   }
 

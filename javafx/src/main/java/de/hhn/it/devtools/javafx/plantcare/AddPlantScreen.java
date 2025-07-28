@@ -122,7 +122,10 @@ public class AddPlantScreen {
         }
         plant.setCustomInstructions(instructions);
 
-        plantCareService.registerPlant(plant, new MoistureSensor(), new TemperatureSensor());
+        MoistureSensor moist = new MoistureSensor();
+        moist.setCurrentMoisture(customSpecies.getIdealMoisture());
+
+        plantCareService.registerPlant(plant, moist, new TemperatureSensor());
         mainView.showPlantOverview();
 
       } catch (NumberFormatException ex) {
@@ -176,7 +179,7 @@ public class AddPlantScreen {
     PlantSpecies lavender = new PlantSpecies("Lavender", lavenderCare, 14.0, 24.0, 50.0);
     PlantSpecies fern = new PlantSpecies("Fern", fernCare, 18.0, 22.0, 70.0);
     PlantSpecies orchid = new PlantSpecies("Orchid", orchidCare, 16.0, 28.0, 65.0);
-    PlantSpecies custom = new PlantSpecies("Custom", customCare, -90, 90.0, 50.0);
+    PlantSpecies custom = new PlantSpecies("Custom", customCare, -50, 50.0, 50.0);
 
     return List.of(tulip, cactus, aloeVera, lotus, lavender, fern, orchid, custom);
   }

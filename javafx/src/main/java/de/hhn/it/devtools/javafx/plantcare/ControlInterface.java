@@ -8,6 +8,7 @@ import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.collections.FXCollections;
@@ -22,7 +23,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
-import java.util.Arrays;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.util.StringConverter;
@@ -44,6 +44,7 @@ public class ControlInterface {
   private final Slider weatherSlider;
 
   private final ComboBox<Plant> plantSelector;
+  private final VBox warningBox = new VBox();
 
   /**
    * Constructs a ControlInterface instance.
@@ -65,11 +66,24 @@ public class ControlInterface {
     Label title = new Label("Control Panel");
     title.setStyle("-fx-font-size: 30px; -fx-font-weight: bold;");
 
+    root.getChildren().add(title);
+
     // Add image below the title
-    Image image = new Image("plantcare/ControlInterface.png");
-    ImageView imageView = new ImageView(image);
-    imageView.setFitWidth(280);
-    imageView.setFitHeight(250);
+    ImageView imageView = null;
+    try{
+      URL iconUrl = getClass().getResource("/plantcare/ControlInterface.png");
+      if (iconUrl != null) {
+        Image image = new Image(iconUrl.toExternalForm());
+        imageView = new ImageView(image);
+        imageView.setFitWidth(240);
+        imageView.setFitHeight(160);
+        root.getChildren().add(imageView);
+      } else {
+        System.err.println("ControlInterface.png not found on classpath; skipping header image.");
+      }
+    } catch (Exception e) {
+      System.err.println("Failed to load ControlInterface.png: " + e.getMessage());
+    }
 
     daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
@@ -216,8 +230,17 @@ public class ControlInterface {
       Plant tulip1 = new Plant("Tulip 1", tulip, "Window");
       Plant cactus1 = new Plant("Cactus 1", cactus, "Shelf");
 
-      plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
-      plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
+      MoistureSensor tuilipMoistureSensor = new MoistureSensor();
+      MoistureSensor cactusMoistureSensor = new MoistureSensor();
+
+      plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
+      plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
+
+      tulip1.setMoistureLevel(60.0);
+      cactus1.setMoistureLevel(30.0);
+
+      tuilipMoistureSensor.setCurrentMoisture(60.0);
+      cactusMoistureSensor.setCurrentMoisture(30.0);
       
       tulip1.setImagePath("plantcare/tulip.png");
       cactus1.setImagePath("plantcare/cactus.png");
@@ -231,9 +254,14 @@ public class ControlInterface {
       mainView.showPlantOverview();
     });
 
+
+    Label warningTitle = new Label("Warnungen");
+    warningTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14;");
+    warningBox.setSpacing(5);
+
     root.getChildren()
-        .addAll(title, imageView, dayBox, timeBox, weatherBox, plantSelector, waterButton,
-            resetButton);
+        .addAll(dayBox, timeBox, weatherBox, plantSelector, waterButton,
+            resetButton, warningTitle, warningBox);
     refreshPlants();
   }
 
@@ -253,13 +281,26 @@ public class ControlInterface {
     plantSelector.getItems().setAll(plantCareService.getPlants());
   }
 
-  public void refreshCurrentScreen(){
+  public void refreshCurrentScreen() {
     MainView.ScreenType screen = mainView.getCurrentScreen();
-    switch(screen){
+    switch (screen) {
       case OVERVIEW -> mainView.showPlantOverview();
       case ADDPLANT -> mainView.showAddPlantForm();
       case DETAILS -> mainView.showPlantDetail(mainView.getLastPlant());
       default -> mainView.showPlantOverview();
+    }
+
+    ConditionWarningPopupHelper.showWarnings(new ArrayList<>(plantCareService.getPlants()), plantCareService);
+  }
+
+  public void updateWarnings(List<String> warnings) {
+    warningBox.getChildren().clear();
+    if (warnings.isEmpty()) {
+      warningBox.getChildren().add(new Label("Alle Pflanzen sind gesund."));
+    } else {
+      for (String warning : warnings) {
+        warningBox.getChildren().add(new Label(warning));
+      }
     }
   }
 }

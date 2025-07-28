@@ -4,6 +4,7 @@ import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.PlantCondition;
 import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
+import java.net.URL;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -115,8 +116,15 @@ public class PlantDetailScreen {
     private Node createImageNode(final Plant plant) {
         ImageView view = new ImageView();
         String path = plant.getImagePath();
-        if (path != null && !path.isEmpty()) {
-            view.setImage(new Image(path));
+        if (path != null && !path.isBlank()) {
+            String resource = path.startsWith("/") ? path : "/" + path;
+            URL url = getClass().getResource(resource);
+            if (url != null) {
+                Image img = new Image(url.toExternalForm());
+                if (!img.isError()) {
+                    view.setImage(img);
+                }
+            }
         }
         view.setFitWidth(200);
         view.setFitHeight(150);
@@ -251,12 +259,16 @@ public class PlantDetailScreen {
             final double value,
             final double idealLow,
             final double idealHigh) {
-        double tolerance = 2.0; // ±2°C tolerance
+
         Color color;
-        if (value < idealLow - tolerance || value > idealHigh + tolerance) {
-            color = Color.RED;
-        } else {
+        if (value >= idealLow && value <= idealHigh) {
             color = Color.GREEN;
+        } else {
+            double span = idealHigh - idealLow;
+            double offset = (value < idealLow) ? idealLow - value : value - idealHigh;
+            double ratio = offset / span;
+
+            color = (ratio <= 0.15) ? Color.YELLOW : Color.RED;
         }
         Circle c = new Circle(12, color);
         c.setStroke(Color.BLACK);
@@ -266,10 +278,14 @@ public class PlantDetailScreen {
     private Circle createIndicatorWithIdeal(
             final double value,
             final double ideal) {
-        double tol = 10.0;
-        Color color = (value < ideal - tol || value > ideal + tol)
-                ? Color.RED
-                : Color.GREEN;
+
+        double diffRatio = Math.abs(value - ideal) / ideal;
+        Color color;
+
+        if      (diffRatio <= 0.20)  color = Color.GREEN;
+        else if (diffRatio <= 0.30)  color = Color.YELLOW;
+        else                         color = Color.RED;
+
         Circle c = new Circle(12, color);
         c.setStroke(Color.BLACK);
         return c;

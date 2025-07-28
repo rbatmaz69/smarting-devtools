@@ -3,6 +3,7 @@ package de.hhn.it.devtools.javafx.plantcare;
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
@@ -23,7 +24,6 @@ public class MainView {
 
   private ScreenType currentScreen;
   private String lastPlant;
-
 
   public enum ScreenType { OVERVIEW, ADDPLANT, DETAILS }
 
@@ -50,6 +50,19 @@ public class MainView {
     primaryStage.setScene(scene);
     primaryStage.setTitle("Smart Plant Care System");
     primaryStage.show();
+  }
+
+  public MainView(DemoControlFacade demoControlFacade, PlantCareService plantCareService) {
+    this.demoControlFacade = demoControlFacade;
+    this.plantCareService = plantCareService;
+    this.primaryStage = null;
+
+    this.root = new BorderPane();
+    this.controlInterface = new ControlInterface(demoControlFacade, plantCareService, this);
+
+    this.currentScreen = ScreenType.OVERVIEW;
+    this.root.setRight(controlInterface.getView());
+    showPlantOverview();
   }
 
   /**
@@ -91,5 +104,9 @@ public class MainView {
 
   public ScreenType getCurrentScreen() {
     return currentScreen;
+  }
+
+  public Parent getView() {
+    return root;
   }
 }
