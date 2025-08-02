@@ -58,11 +58,19 @@ public interface PlantCareService {
   void simulate();
 
   /**
-   * Simulates watering a plant.
+   * Simulates watering a plant to its ideal value.
    *
    * @param plant Plant to be watered.
    */
   void waterPlant(Plant plant);
+
+  /**
+   * Simulates watering a plant to a fixed amount.
+   *
+   * @param plant Plant to be watered.
+   * @param value Amount to be watered to.
+   */
+  void waterPlantTo(Plant plant, Integer value);
 
   /**
    * Removes a plant from monitoring.

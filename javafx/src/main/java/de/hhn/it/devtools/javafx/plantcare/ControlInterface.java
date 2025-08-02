@@ -204,9 +204,16 @@ public class ControlInterface {
     waterButton.setOnAction(e -> {
       Plant selected = plantSelector.getValue();
       if (selected != null) {
-        plantCareService.waterPlant(selected);
-        plantCareService.update();
-        refreshCurrentScreen();
+        if (selected.needsWatering()) {
+          plantCareService.waterPlant(selected);
+          plantCareService.update();
+          refreshCurrentScreen();
+        } else {
+          plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
+          plantCareService.update();
+          refreshCurrentScreen();
+        }
+
       } else {
         new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
       }

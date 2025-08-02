@@ -16,12 +16,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Implementation of the {@link PlantCareService} interface.
  * Manages plants and their associated sensors, and simulates their environment.
  */
 public class PlantCareServiceImpl implements PlantCareService {
+
+  private static final Logger log = LoggerFactory.getLogger(PlantCareServiceImpl.class);
 
   /**
    * Helper class that bundles sensors for a specific plant.
@@ -56,6 +60,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   public void registerPlant(Plant plant, Sensor moisture, Sensor temperature) {
     Objects.requireNonNull(plant, "Plant must not be null.");
     managedPlants.put(plant, new ManagedPlant(moisture, temperature));
+    log.debug("Registered plant {}", plant);
   }
 
   @Override
@@ -158,11 +163,22 @@ public class PlantCareServiceImpl implements PlantCareService {
     mp.moistureSensor.water(idealMoisture);
     plant.setMoistureLevel(mp.moistureSensor.getCurrentMoisture());
     mp.lastWatered = LocalDateTime.now();
+    log.info("Plant " + plant.getName() + " was watered");
+  }
+
+  @Override
+  public void waterPlantTo(Plant plant, Integer value){
+    ManagedPlant mp = getManagedPlantOrThrow(plant);
+    mp.moistureSensor.water(value);
+    plant.setMoistureLevel(mp.moistureSensor.getCurrentMoisture());
+    mp.lastWatered = LocalDateTime.now();
+    log.info("Plant " + plant.getName() + " was watered to " + value);
   }
 
   @Override
   public void removePlant(Plant plant) {
     managedPlants.remove(plant);
+    log.debug("Plant " + plant.getName() + " removed");
   }
 
   @Override

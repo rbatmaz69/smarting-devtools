@@ -80,7 +80,7 @@ public class Plant {
    * @return true if the current moisture level is below the species' minimum requirement
    */
   public boolean needsWatering() {
-    return moistureLevel < species.getCareInstruction().getMinMoisture();
+    return moistureLevel < species.getIdealMoisture();
   }
 
   public void setImagePath(String imagePath) {
