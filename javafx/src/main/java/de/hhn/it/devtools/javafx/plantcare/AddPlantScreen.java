@@ -13,6 +13,8 @@ import javafx.stage.FileChooser;
 
 import java.io.File;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * UI screen for adding a new plant to the system.
@@ -21,6 +23,7 @@ import java.util.List;
  */
 public class AddPlantScreen {
 
+  private static final Logger log = LoggerFactory.getLogger(AddPlantScreen.class);
   private final VBox root = new VBox(15);
   private final PlantCareService plantCareService;
   private final MainView mainView;
@@ -31,7 +34,7 @@ public class AddPlantScreen {
    * Constructs the AddPlantScreen UI with all necessary input controls.
    *
    * @param plantCareService service to manage plant data and registration
-   * @param mainView reference to main UI for navigation callbacks
+   * @param mainView         reference to main UI for navigation callbacks
    */
   public AddPlantScreen(PlantCareService plantCareService, MainView mainView) {
     this.plantCareService = plantCareService;
@@ -112,8 +115,10 @@ public class AddPlantScreen {
             Integer.parseInt(wateringIntervalField.getText());
         String instructions = careInstructions.getText();
 
-        PlantCareInstruction instruction = new PlantCareInstruction(idealMoisture, wateringInterval);
-        PlantSpecies customSpecies = new PlantSpecies(species.getName(), instruction, minTemp, maxTemp, idealMoisture);
+        PlantCareInstruction instruction =
+            new PlantCareInstruction(idealMoisture, wateringInterval);
+        PlantSpecies customSpecies =
+            new PlantSpecies(species.getName(), instruction, minTemp, maxTemp, idealMoisture);
 
         Plant plant = new Plant(name, customSpecies, location);
 
@@ -127,8 +132,9 @@ public class AddPlantScreen {
 
         plantCareService.registerPlant(plant, moist, new TemperatureSensor());
         mainView.showPlantOverview();
-
+        log.info("User successfully added new plant: '{}'", plant.getName());
       } catch (NumberFormatException ex) {
+        log.warn("User input validation failed for new plant '{}': {}", name, ex.getMessage());
         showAlert("Temperature, moisture, and interval must be numeric.");
       }
     });
@@ -136,7 +142,6 @@ public class AddPlantScreen {
     Button cancelButton = new Button("Cancel");
     cancelButton.setOnAction(e -> mainView.showPlantOverview());
 
-    // Layout-Gruppierungen
     HBox tempBox = new HBox(10, minTempField, maxTempField);
     tempBox.setAlignment(Pos.CENTER);
 

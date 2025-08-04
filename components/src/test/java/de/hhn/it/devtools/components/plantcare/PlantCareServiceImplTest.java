@@ -1,7 +1,10 @@
 package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.*;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -108,5 +111,82 @@ class PlantCareServiceImplTest {
         service.simulate();
 
         assertEquals(35.0, plant.getMoistureLevel(), 0.0001);
+    }
+
+    @Test
+    @DisplayName("getWarnings should return TEMP_TOO_LOW when temperature is below minimum")
+    void getWarnings_returnsTempTooLow() {
+        temperatureSensor.current = 10.0;
+        moistureSensor.current = 60.0;
+
+        PlantCondition current = service.getCurrentCondition(plant);
+        IdealCondition ideal = new IdealCondition(25.0, 15.0, 60.0);
+
+        List<CareWarningType> warnings = service.getWarnings(current, ideal);
+
+        assertEquals(1, warnings.size());
+        assertEquals(CareWarningType.TEMP_TOO_LOW, warnings.get(0));
+    }
+
+    @Test
+    @DisplayName("getWarnings should return MOISTURE_TOO_HIGH when moisture is too high")
+    void getWarnings_returnsMoistureTooHigh() {
+        PlantSpecies species = plant.getSpecies();
+        IdealCondition ideal = new IdealCondition(
+            species.getMaxIdealTemperature(),
+            species.getMinIdealTemperature(),
+            species.getIdealMoisture()
+        );
+
+        temperatureSensor.current = species.getMinIdealTemperature() + 1;
+
+        moistureSensor.current = species.getIdealMoisture() + 11;
+
+        PlantCondition current = service.getCurrentCondition(plant);
+
+        List<CareWarningType> warnings = service.getWarnings(current, ideal);
+
+        assertEquals(1, warnings.size(), "Expected exactly one warning for high moisture.");
+        assertEquals(CareWarningType.MOISTURE_TOO_HIGH, warnings.get(0));
+    }
+
+    @Test
+    @DisplayName("simulate should notify listener on new alert state")
+    void simulate_notifiesListenerOnNewAlertState() {
+        AtomicReference<List<String>> receivedWarningsRef = new AtomicReference<>();
+        PlantWarningListener testListener = (p, warnings) -> {
+            if (p.getName().equals("Basil")) {
+                receivedWarningsRef.set(warnings);
+            }
+        };
+        service.registerPlantWarningListener(testListener);
+
+        temperatureSensor.current = 30.0;
+        moistureSensor.current = 40.0;
+
+        service.simulate();
+
+        assertNotNull(receivedWarningsRef.get(), "Listener wurde nicht aufgerufen!");
+        assertEquals(1, receivedWarningsRef.get().size());
+        assertEquals(AlertType.CACTUS_MODE.getMessage(), receivedWarningsRef.get().get(0));
+    }
+
+    @Test
+    @DisplayName("simulate should NOT notify listener if alert state is unchanged")
+    void simulate_doesNotNotifyListenerOnUnchangedState() {
+        AtomicReference<List<String>> receivedWarningsRef = new AtomicReference<>();
+        PlantWarningListener testListener = (p, warnings) -> receivedWarningsRef.set(warnings);
+        service.registerPlantWarningListener(testListener);
+
+        temperatureSensor.current = 30.0;
+        moistureSensor.current = 40.0;
+        service.simulate();
+        assertNotNull(receivedWarningsRef.get(), "Listener sollte beim ersten Mal aufgerufen werden.");
+
+        receivedWarningsRef.set(null);
+
+        service.simulate();
+
+        assertNull(receivedWarningsRef.get(), "Listener sollte bei unverändertem Zustand nicht erneut aufgerufen werden.");
     }
 }

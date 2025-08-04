@@ -48,7 +48,7 @@ public class MainView {
 
     Scene scene = new Scene(root, 1200, 800);
     primaryStage.setScene(scene);
-    primaryStage.setTitle("Smart Plant Care System");
+    primaryStage.setTitle("PlantCare App");
     primaryStage.show();
   }
 
@@ -96,6 +96,24 @@ public class MainView {
     controlInterface.refreshPlants();
     currentScreen = ScreenType.DETAILS;
     lastPlant = plantName;
+  }
+
+  /**
+   * Refreshes the currently displayed screen. This method is called by other components
+   * (like ControlInterface) to trigger a UI update after a change in the application state.
+   */
+  public void refreshCurrentScreen() {
+    ScreenType screen = getCurrentScreen();
+    switch (screen) {
+      case OVERVIEW -> showPlantOverview();
+      case ADDPLANT -> showAddPlantForm();
+      case DETAILS -> showPlantDetail(getLastPlant());
+      default -> showPlantOverview();
+    }
+
+    controlInterface.refreshPlants();
+    controlInterface.updateWarningsDisplay();
+    currentScreen = screen;
   }
 
   public String getLastPlant() {

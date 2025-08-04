@@ -1,11 +1,12 @@
-// File: PlantCareService.java
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
- * Facade for managing and monitoring plants
+ * The PlantCareService provides an API to manage plants, simulate environmental changes,
+ * and retrieve information and warnings about the plants.
  */
 public interface PlantCareService {
 
@@ -36,13 +37,22 @@ public interface PlantCareService {
   boolean isHealthy(PlantCondition current, IdealCondition ideal);
 
   /**
-   * Returns a list of warning messages when values are outside the ideal ranges.
+   * Generates a list of care tips/warnings for a plant.
    *
-   * @param current the current sensor data
-   * @param ideal   the ideal environmental conditions
-   * @return a list of warning messages
+   * @param current the current condition
+   * @param ideal   the ideal condition range
+   * @return a list of CareWarningType enums representing the issues
    */
-  List<String> getWarnings(PlantCondition current, IdealCondition ideal);
+  List<CareWarningType> getWarnings(PlantCondition current, IdealCondition ideal);
+
+  /**
+   * Simple alternative to generate a list of care tips.
+   * Takes a plant instead of ideal values to be used in the UI layer.
+   *
+   * @param plant the plant to check
+   * @return a list of CareWarningType enums representing the issues
+   */
+  List<CareWarningType> getWarnings(Plant plant);
 
   /**
    * Returns a list of care tips for a specific plant.
@@ -114,4 +124,16 @@ public interface PlantCareService {
    * @return custom care instructions.
    */
   String getCustomCareInstructions(Plant plant);
+
+  /**
+   * Registers a PlantWarningListener to be notified of warnings.
+   * This is the new method to decouple UI updates from the simulation logic.
+   *
+   * @param listener the listener to register
+   */
+  void registerPlantWarningListener(PlantWarningListener listener);
+
+//  List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal);
+
+  Optional<AlertType> generateAlertType(PlantCondition c, IdealCondition ideal);
 }

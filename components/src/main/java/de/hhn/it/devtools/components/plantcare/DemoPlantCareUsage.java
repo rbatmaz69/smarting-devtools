@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.components.plantcare;
 
+import de.hhn.it.devtools.apis.plantcare.CareWarningType;
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
@@ -132,10 +133,10 @@ public class DemoPlantCareUsage {
       System.out.println("  Aktueller Zustand: " + current);
       System.out.println("  Ist gesund? " + (service.isHealthy(current, ideal) ? "Ja" : "Nein"));
 
-      List<String> warnings = service.getWarnings(current, ideal);
+      List<CareWarningType> warnings = service.getWarnings(current, ideal);
       if (!warnings.isEmpty()) {
         System.out.println("  Warnungen:");
-        warnings.forEach(w -> System.out.println("    - " + w));
+        warnings.forEach(w -> System.out.println("    - " + w.getWarningMessage()));
       }
     }
     System.out.println("======================================================");

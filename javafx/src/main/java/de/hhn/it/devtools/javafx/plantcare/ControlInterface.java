@@ -1,5 +1,6 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
+import de.hhn.it.devtools.apis.plantcare.CareWarningType;
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
 import de.hhn.it.devtools.apis.plantcare.Plant;
 import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
@@ -8,7 +9,6 @@ import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import de.hhn.it.devtools.components.plantcare.MoistureSensor;
 import de.hhn.it.devtools.components.plantcare.TemperatureSensor;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import javafx.collections.FXCollections;
@@ -19,20 +19,26 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.util.StringConverter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 
 /**
  * ControlInterface is the GUI panel that allows users to interact with the plant care system.
  * It provides controls for selecting a plant, setting environmental parameters (day, time, weather),
  * and triggering actions such as watering the selected plant or resetting the simulation.
+ * This class implements the PlantWarningListener interface to receive warnings
+ * directly from the PlantCareService, decoupling UI updates from the simulation logic.
+ * The simulation logic runs asynchronously to prevent blocking the UI thread.
  */
 public class ControlInterface {
+
+  private static final Logger log = LoggerFactory.getLogger(ControlInterface.class);
 
   private final VBox root;
   private final DemoControlFacade demoControlFacade;
@@ -44,7 +50,8 @@ public class ControlInterface {
   private final Slider weatherSlider;
 
   private final ComboBox<Plant> plantSelector;
-  private final VBox warningBox = new VBox();
+  private final VBox warningBox = new VBox(5);
+
 
   /**
    * Constructs a ControlInterface instance.
@@ -68,23 +75,6 @@ public class ControlInterface {
 
     root.getChildren().add(title);
 
-    // Add image below the title
-    ImageView imageView = null;
-    try{
-      URL iconUrl = getClass().getResource("/plantcare/ControlInterface.png");
-      if (iconUrl != null) {
-        Image image = new Image(iconUrl.toExternalForm());
-        imageView = new ImageView(image);
-        imageView.setFitWidth(240);
-        imageView.setFitHeight(160);
-        root.getChildren().add(imageView);
-      } else {
-        System.err.println("ControlInterface.png not found on classpath; skipping header image.");
-      }
-    } catch (Exception e) {
-      System.err.println("Failed to load ControlInterface.png: " + e.getMessage());
-    }
-
     daySlider = new Slider(0, 6, 0);
     daySlider.setMajorTickUnit(1);
     daySlider.setMinorTickCount(0);
@@ -101,8 +91,9 @@ public class ControlInterface {
       String[] days =
           {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
-      plantCareService.simulate();
-      refreshCurrentScreen();
+      plantCareService.update();
+      mainView.refreshCurrentScreen();
+      log.debug("User changed day to {}", newVal.intValue());
     });
 
     timeOfDaySlider = new Slider(0, 2, 0);
@@ -138,8 +129,9 @@ public class ControlInterface {
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
-      plantCareService.simulate();
-      refreshCurrentScreen();
+      plantCareService.update();
+      mainView.refreshCurrentScreen();
+      log.debug("User changed time of day to {}", newVal.intValue());
     });
 
     weatherSlider = new Slider(0, 5, 2);
@@ -181,6 +173,7 @@ public class ControlInterface {
       Weather[] weathers = Weather.values();
       if (index >= 0 && index < weathers.length) {
         demoControlFacade.setWeather(weathers[index]);
+        log.debug("User changed weather to: {}", weathers[index]);
       }
     });
 
@@ -203,17 +196,15 @@ public class ControlInterface {
     Button waterButton = new Button("Water Plant");
     waterButton.setOnAction(e -> {
       Plant selected = plantSelector.getValue();
+      log.info("User initiated watering for plant: '{}'", selected.getName());
       if (selected != null) {
         if (selected.needsWatering()) {
           plantCareService.waterPlant(selected);
-          plantCareService.update();
-          refreshCurrentScreen();
         } else {
           plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
-          plantCareService.update();
-          refreshCurrentScreen();
         }
-
+        plantCareService.update();
+        mainView.refreshCurrentScreen();
       } else {
         new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
       }
@@ -221,6 +212,7 @@ public class ControlInterface {
 
     Button resetButton = new Button("Reset Simulation");
     resetButton.setOnAction(e -> {
+      log.info("User clicked 'Reset Simulation'.");
       demoControlFacade.reset();
 
       List<Plant> all = new ArrayList<>(plantCareService.getAllPlants());
@@ -248,28 +240,38 @@ public class ControlInterface {
 
       tuilipMoistureSensor.setCurrentMoisture(60.0);
       cactusMoistureSensor.setCurrentMoisture(30.0);
-      
+
       tulip1.setImagePath("plantcare/tulip.png");
       cactus1.setImagePath("plantcare/cactus.png");
+
+      tulip1.setCustomInstructions("No Special Instructions.");
+      cactus1.setCustomInstructions("Don't take the Cactus outside! It's very sensitive to water.");
 
       daySlider.setValue(0);
       timeOfDaySlider.setValue(0);
       weatherSlider.setValue(2);
 
       plantCareService.update();
+      mainView.refreshCurrentScreen();
       refreshPlants();
       mainView.showPlantOverview();
+      log.info("Reset succeeded.");
     });
 
 
-    Label warningTitle = new Label("Warnungen");
+    Label warningTitle = new Label("Warnings");
     warningTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14;");
-    warningBox.setSpacing(5);
+
+    ScrollPane warningScrollPane = new ScrollPane(warningBox);
+    warningScrollPane.setFitToWidth(true);
+    warningScrollPane.setPrefHeight(100);
+    warningScrollPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
 
     root.getChildren()
         .addAll(dayBox, timeBox, weatherBox, plantSelector, waterButton,
-            resetButton, warningTitle, warningBox);
+            resetButton, warningTitle, warningScrollPane); // Use the ScrollPane here
     refreshPlants();
+    updateWarningsDisplay();
   }
 
   /**
@@ -288,26 +290,33 @@ public class ControlInterface {
     plantSelector.getItems().setAll(plantCareService.getPlants());
   }
 
-  public void refreshCurrentScreen() {
-    MainView.ScreenType screen = mainView.getCurrentScreen();
-    switch (screen) {
-      case OVERVIEW -> mainView.showPlantOverview();
-      case ADDPLANT -> mainView.showAddPlantForm();
-      case DETAILS -> mainView.showPlantDetail(mainView.getLastPlant());
-      default -> mainView.showPlantOverview();
+  /**
+   * Updates the display of non-critical care warnings in the control panel.
+   * This method is called whenever the UI is refreshed.
+   */
+  public void updateWarningsDisplay() {
+    warningBox.getChildren().clear();
+    boolean hasWarnings = false;
+
+    for (Plant plant : plantCareService.getAllPlants()) {
+      List<CareWarningType> warnings = plantCareService.getWarnings(plant);
+
+      if (!warnings.isEmpty()) {
+        hasWarnings = true;
+        Label plantLabel = new Label(plant.getName() + ":");
+        plantLabel.setStyle("-fx-font-weight: bold;");
+        warningBox.getChildren().add(plantLabel);
+
+        for (CareWarningType warning : warnings) {
+          Label warningLabel = new Label("  • " + warning.getWarningMessage());
+          warningLabel.setWrapText(true);
+          warningBox.getChildren().add(warningLabel);
+        }
+      }
     }
 
-    ConditionWarningPopupHelper.showWarnings(new ArrayList<>(plantCareService.getPlants()), plantCareService);
-  }
-
-  public void updateWarnings(List<String> warnings) {
-    warningBox.getChildren().clear();
-    if (warnings.isEmpty()) {
-      warningBox.getChildren().add(new Label("Alle Pflanzen sind gesund."));
-    } else {
-      for (String warning : warnings) {
-        warningBox.getChildren().add(new Label(warning));
-      }
+    if (!hasWarnings) {
+      warningBox.getChildren().add(new Label("All plants are healthy."));
     }
   }
 }

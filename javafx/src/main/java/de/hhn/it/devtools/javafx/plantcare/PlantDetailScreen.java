@@ -77,6 +77,12 @@ public class PlantDetailScreen {
         );
     }
 
+    /**
+     * Creates the header section containing the plant name and location.
+     *
+     * @param plant the plant to display
+     * @return a VBox containing the header
+     */
     private VBox createHeader(final Plant plant) {
         Label nameLabel = new Label(plant.getName().toUpperCase());
         nameLabel.setFont(Font.font("System", FontWeight.BOLD, 24));
@@ -88,6 +94,14 @@ public class PlantDetailScreen {
         return header;
     }
 
+    /**
+     * Creates a section showing the plant's current temperature and moisture status.
+     *
+     * @param plant    the plant to display
+     * @param species  the species of the plant
+     * @param condition the current condition of the plant
+     * @return an HBox with image and condition metrics
+     */
     private HBox createStatusSection(
             final Plant plant,
             final PlantSpecies species,
@@ -113,6 +127,13 @@ public class PlantDetailScreen {
         return status;
     }
 
+    /**
+     * Loads and returns an image node for the given plant.
+     * If no image is found, a placeholder is returned.
+     *
+     * @param plant the plant to display
+     * @return a Node containing the image or placeholder
+     */
     private Node createImageNode(final Plant plant) {
         ImageView view = new ImageView();
         String path = plant.getImagePath();
@@ -140,6 +161,12 @@ public class PlantDetailScreen {
         return createPlaceholder();
     }
 
+    /**
+     * Creates a UI section displaying care tips for the given plant.
+     *
+     * @param plant the plant for which to show care advice
+     * @return a VBox containing the formatted care tips
+     */
     private VBox createAdviceSection(final Plant plant) {
         List<String> tips = service.getCareTips(plant);
         String text = tips.stream().collect(Collectors.joining("\n\n"));
@@ -153,6 +180,12 @@ public class PlantDetailScreen {
         return new VBox(adviceLabel);
     }
 
+    /**
+     * Creates a section showing the plant species' ideal care parameters.
+     *
+     * @param species the plant species
+     * @return an HBox displaying ideal temperature, moisture, and watering interval
+     */
     private HBox createIdealSection(final PlantSpecies species) {
         String tempRange = species.getMinIdealTemperature()
                 + " - "
@@ -174,6 +207,13 @@ public class PlantDetailScreen {
         return ideal;
     }
 
+    /**
+     * Creates a section for displaying custom care instructions for a plant.
+     *
+     * @param plant   the plant for which to show instructions
+     * @param species the species of the plant
+     * @return a VBox containing custom instructions
+     */
     private VBox createCustomInstructionsSection(
             final Plant plant,
             final PlantSpecies species) {
@@ -198,6 +238,12 @@ public class PlantDetailScreen {
         return box;
     }
 
+    /**
+     * Creates a button bar with options to edit instructions, remove the plant, or go back.
+     *
+     * @param plant the plant currently being displayed
+     * @return an HBox with control buttons
+     */
     private HBox createButtonBar(final Plant plant) {
         Button edit = new Button("Edit Instructions");
         edit.setOnAction(e -> openEditDialog(plant));
@@ -217,6 +263,11 @@ public class PlantDetailScreen {
         return bar;
     }
 
+    /**
+     * Opens a dialog allowing the user to edit custom care instructions for the plant.
+     *
+     * @param plant the plant to edit
+     */
     private void openEditDialog(final Plant plant) {
         Dialog<String> dialog = new Dialog<>();
         dialog.setTitle("Edit Care Instructions");
@@ -245,6 +296,13 @@ public class PlantDetailScreen {
         });
     }
 
+    /**
+     * Creates a labeled indicator with a circle and text below it.
+     *
+     * @param labelText the label to show
+     * @param indicator the circle indicator
+     * @return a VBox containing the indicator and its label
+     */
     private VBox createLabeledIndicator(
             final String labelText,
             final Circle indicator) {
@@ -255,6 +313,14 @@ public class PlantDetailScreen {
         return box;
     }
 
+    /**
+     * Creates a temperature indicator using color to show how close it is to the ideal range.
+     *
+     * @param value     the current temperature
+     * @param idealLow  the minimum ideal temperature
+     * @param idealHigh the maximum ideal temperature
+     * @return a Circle with appropriate color coding
+     */
     private Circle createTemperatureIndicator(
             final double value,
             final double idealLow,
@@ -275,6 +341,13 @@ public class PlantDetailScreen {
         return c;
     }
 
+    /**
+     * Creates a circle indicator showing how close a value is to an ideal target.
+     *
+     * @param value the current value
+     * @param ideal the ideal target value
+     * @return a Circle with appropriate color coding
+     */
     private Circle createIndicatorWithIdeal(
             final double value,
             final double ideal) {
@@ -291,6 +364,13 @@ public class PlantDetailScreen {
         return c;
     }
 
+    /**
+     * Creates an info card with a title and a value label.
+     *
+     * @param title the title text
+     * @param value the value text
+     * @return a VBox styled as an info card
+     */
     private VBox createInfoCard(
             final String title,
             final String value) {
@@ -303,6 +383,11 @@ public class PlantDetailScreen {
         return card;
     }
 
+    /**
+     * Creates a placeholder graphic for plants without an image.
+     *
+     * @return a Rectangle used as a placeholder
+     */
     private Rectangle createPlaceholder() {
         Rectangle placeholder = new Rectangle(200, 150, Color.LIGHTGRAY);
         placeholder.setArcWidth(10);

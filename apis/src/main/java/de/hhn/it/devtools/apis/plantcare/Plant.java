@@ -75,12 +75,12 @@ public class Plant {
   }
 
   /**
-   * Determines whether the plant needs watering.
+   * Determines whether the plant needs watering with a tolerance of -5.
    *
    * @return true if the current moisture level is below the species' minimum requirement
    */
   public boolean needsWatering() {
-    return moistureLevel < species.getIdealMoisture();
+    return moistureLevel < species.getIdealMoisture() - 5;
   }
 
   public void setImagePath(String imagePath) {

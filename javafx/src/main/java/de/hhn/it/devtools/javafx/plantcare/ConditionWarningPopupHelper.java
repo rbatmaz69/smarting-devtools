@@ -1,110 +1,90 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.*;
+import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.scene.control.Alert;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import java.util.List;
+/**
+ * Handles the display of warning alerts for plants in the UI.
+ * Implements the PlantWarningListener to receive warning updates and
+ * shows pop-up alerts with throttling to avoid excessive notifications.
+ */
+public class ConditionWarningPopupHelper implements PlantWarningListener {
 
-public class ConditionWarningPopupHelper {
+  private static final long ALERT_COOLDOWN_MS = 15000;
+  private static final Logger log = LoggerFactory.getLogger(ConditionWarningPopupHelper.class);
 
-  private static final Map<String, AlertRecord> lastAlerts = new HashMap<>();
-
-  private static final long ALERT_DELAY_MS = 7500;
-
-  private record AlertRecord(String message, long timestamp) {
+  /**
+   * Holds the last warning messages and the timestamp of when they were shown.
+   */
+  private record AlertRecord(List<String> warnings, long timestamp) {
   }
 
-  public static void showWarnings(List<Plant> plants, PlantCareService plantCareService) {
+  /**
+   * Keeps track of the last shown alerts for each plant using the plant's name as a key.
+   */
+  private final Map<String, AlertRecord> lastAlerts = new HashMap<>();
+
+  /**
+   * This method is called by the PlantCareService whenever a plant's condition
+   * might have triggered an alert.
+   *
+   * @param plant    the plant that is affected
+   * @param warnings the list of generated alert messages for the plant
+   */
+  @Override
+  public void onWarning(Plant plant, List<String> warnings) {
+    String plantId = plant.getName();
     long now = System.currentTimeMillis();
 
-    for (Plant plant : plants) {
-      PlantCondition current = plantCareService.getCurrentCondition(plant);
-      PlantSpecies species = plant.getSpecies();
+    AlertRecord previous = lastAlerts.get(plantId);
 
-      IdealCondition ideal = new IdealCondition(
-          species.getMaxIdealTemperature(),
-          species.getMinIdealTemperature(),
-          species.getIdealMoisture()
-      );
+    if (previous == null) {
+      if (!warnings.isEmpty()) {
+        lastAlerts.put(plantId, new AlertRecord(warnings, now));
+        log.info("Displaying alert for plant '{}': {}", plant.getName(), warnings);
+        showPopup(plant, warnings);
+      }
+    }
 
-      if (!ideal.isWithinIdeal(current)) {
-        String message = getScenarioMessage(current, ideal);
+    boolean hasNewContent = !previous.warnings().equals(warnings);
+    boolean cooldownElapsed = (now - previous.timestamp()) > ALERT_COOLDOWN_MS;
 
-        if (message != null) {
-          String plantId = plant.getName();
-          AlertRecord previous = lastAlerts.get(plantId);
+    if (hasNewContent || cooldownElapsed) {
+      lastAlerts.put(plantId, new AlertRecord(warnings, now));
 
-          boolean shouldAlert = previous == null || !previous.message().equals(message)
-              || (now - previous.timestamp()) > ALERT_DELAY_MS;
-
-          if (shouldAlert) {
-            lastAlerts.put(plantId, new AlertRecord(message, now));
-            String title = "⚠ " + plant.getName() + " Alert";
-
-            Platform.runLater(() -> {
-              Alert alert = new Alert(Alert.AlertType.WARNING);
-              alert.setTitle(title);
-              alert.setHeaderText(null);
-              alert.setContentText(message);
-              alert.show();
-            });
-          }
-        }
+      if (!warnings.isEmpty()) {
+        showPopup(plant, warnings);
+        log.info("Displaying alert for plant '{}': {}", plant.getName(), warnings);
+      } else {
+        log.debug(
+            "Alert for plant '{}' suppressed. Reason: state unchanged and cooldown not elapsed.",
+            plant.getName());
       }
     }
   }
 
-  private static String getScenarioMessage(PlantCondition c, IdealCondition ideal) {
-    double temp = c.temperature();
-    double moisture = c.moisture();
+  /**
+   * Helper method to display the alert pop-up on the JavaFX Application Thread.
+   *
+   * @param plant    The plant the alert is for.
+   * @param warnings The messages to display.
+   */
+  private void showPopup(Plant plant, List<String> warnings) {
+    Platform.runLater(() -> {
+      Alert alert = new Alert(Alert.AlertType.WARNING);
+      alert.setTitle("⚠ " + plant.getName() + " Alert");
+      alert.setHeaderText("Alert for " + plant.getName());
 
-    double minTemperature = ideal.minTemperature();
-    double maxTemperature = ideal.maxTemperature();
-    double idealMoisture = ideal.idealMoisture();
+      alert.setContentText(String.join("\n", warnings));
 
-    // Critical alert for moisture approaching 0
-    if (moisture <= 1.0 && idealMoisture != 0.0) {
-      return "CRITICAL! Your plant is about to be dryer than a desert!";
-    }
-
-    // Critical alert for moisture approaching 100
-    if (moisture >= 99.0 && idealMoisture != 100.0) {
-      return "CRITICAL! Did you plant your plant in the ocean?";
-    }
-
-    // Critical alert for temperature dropping below -60°
-    if (temp <= -60.0 && minTemperature <= -60.0) {
-      return "CRITICAL! Your plant is about to experience the ice age!";
-    }
-
-    // Desert of Doom
-    if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
-      return "Cactus Mode Activated – Water your plant before it revolts!";
-    }
-
-//        // Mild & Manageable
-//        if (temp >= 20 && temp <= 25 && Math.abs(moisture - 50) <= 10) {
-//            return "Finally, Emma! This is the life.";
-//        }
-
-    // Tsunami Tuesday
-    if (moisture >= (idealMoisture + 15.0)) {
-      return "You’re drowning me! Not all plants are water lilies!";
-    }
-
-//        // Great Indoor Tornado
-//        if (temp <= 10 && moisture < 40) {
-//            return "ARE YOU TRYING TO TURN ME INTO A FROZEN SALAD?!";
-//        }
-//
-//        // Midnight Melodrama
-//        if (temp <= 15 && moisture > 40 && moisture < 80) {
-//            return "Shh… Let me sleep, human.";
-//        }
-
-    return null;
+      alert.show();
+    });
   }
 }

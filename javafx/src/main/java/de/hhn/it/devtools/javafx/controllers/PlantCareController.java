@@ -1,17 +1,31 @@
 package de.hhn.it.devtools.javafx.controllers;
 
+import de.hhn.it.devtools.javafx.plantcare.ConditionWarningPopupHelper;
 import javafx.scene.Parent;
 import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.*;
 import de.hhn.it.devtools.javafx.plantcare.MainView;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+
+/**
+ * Controller responsible for setting up and initializing the PlantCare demo application.
+ * Registers plants, sensors, and listeners, and prepares the main UI view.
+ */
 public class PlantCareController extends Controller {
+  private static final Logger log = LoggerFactory.getLogger(PlantCareController.class);
   private final Parent view;
 
+  /**
+   * Initializes the demo plants, species, care instructions, sensors, listeners,
+   * and sets up the main view.
+   */
   public PlantCareController() {
     DemoControlFacade demo = new DemoPlantCareUsageImpl();
     ScenarioController scenario = new ScenarioController();
     PlantCareService plantCareService = new PlantCareServiceImpl(scenario);
+    plantCareService.registerPlantWarningListener(new ConditionWarningPopupHelper());
 
     PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
     PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);
@@ -42,6 +56,7 @@ public class PlantCareController extends Controller {
 
     MainView mv = new MainView(demo, plantCareService);
     this.view = mv.getView();
+    log.info("PlantCare Application started successfully.");
   }
 
   /**
