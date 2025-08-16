@@ -1,7 +1,6 @@
 package de.hhn.it.devtools.apis.plantcare;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -38,6 +37,7 @@ public interface PlantCareService {
 
   /**
    * Generates a list of care tips/warnings for a plant.
+   * Not to be confused with alerts.
    *
    * @param current the current condition
    * @param ideal   the ideal condition range
@@ -114,11 +114,6 @@ public interface PlantCareService {
   }
 
   /**
-   * General update/tick method for service.
-   */
-  void update();
-
-  /**
    * Returns custom care instructions inputted by the user.
    *
    * @return custom care instructions.
@@ -126,14 +121,10 @@ public interface PlantCareService {
   String getCustomCareInstructions(Plant plant);
 
   /**
-   * Registers a PlantWarningListener to be notified of warnings.
+   * Registers a PlantAlertListener to be notified of alerts.
    * This is the new method to decouple UI updates from the simulation logic.
    *
    * @param listener the listener to register
    */
-  void registerPlantWarningListener(PlantWarningListener listener);
-
-//  List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal);
-
-  Optional<AlertType> generateAlertType(PlantCondition c, IdealCondition ideal);
+  void registerPlantAlertListener(PlantAlertListener listener);
 }

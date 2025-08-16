@@ -1,6 +1,6 @@
 package de.hhn.it.devtools.components.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.AlertType;
+import de.hhn.it.devtools.apis.plantcare.PlantAlertType;
 import de.hhn.it.devtools.apis.plantcare.CareWarningType;
 import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
@@ -8,7 +8,7 @@ import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.PlantCondition;
 import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
-import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
+import de.hhn.it.devtools.apis.plantcare.PlantAlertListener;
 import de.hhn.it.devtools.apis.plantcare.Sensor;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -31,7 +31,7 @@ import org.slf4j.LoggerFactory;
 public class PlantCareServiceImpl implements PlantCareService {
   private static final Logger log = LoggerFactory.getLogger(PlantCareServiceImpl.class);
 
-  private final Map<Plant, AlertType> lastAlertStates = new HashMap<>();
+  private final Map<Plant, PlantAlertType> lastAlertStates = new HashMap<>();
 
   /**
    * Helper class that bundles sensors for a specific plant.
@@ -53,7 +53,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   private final Map<Plant, ManagedPlant> managedPlants = new HashMap<>();
   private final SensorHistoryManager historyManager = new SensorHistoryManager();
   private final ScenarioController scenarioController;
-  private final List<PlantWarningListener> warningListeners = new ArrayList<>();
+  private final List<PlantAlertListener> alertListener = new ArrayList<>();
 
   public PlantCareServiceImpl(ScenarioController scenarioController) {
     this.scenarioController = Objects.requireNonNull(scenarioController);
@@ -64,9 +64,9 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   @Override
-  public void registerPlantWarningListener(PlantWarningListener listener) {
-    warningListeners.add(Objects.requireNonNull(listener));
-    log.debug("Registered new PlantWarningListener: {}", listener.getClass().getSimpleName());
+  public void registerPlantAlertListener(PlantAlertListener listener) {
+    alertListener.add(Objects.requireNonNull(listener));
+    log.debug("Registered new PlantAlertListener: {}", listener.getClass().getSimpleName());
   }
 
   @Override
@@ -94,7 +94,7 @@ public class PlantCareServiceImpl implements PlantCareService {
    *
    * @param current the current condition
    * @param ideal   the ideal condition range
-   * @return a list of warning strings
+   * @return a list of CareWarningTypes
    */
   @Override
   public List<CareWarningType> getWarnings(PlantCondition current, IdealCondition ideal) {
@@ -188,24 +188,24 @@ public class PlantCareServiceImpl implements PlantCareService {
       PlantCondition currentCondition = getCurrentCondition(plant);
       IdealCondition ideal = parseIdealCondition(plant.getSpecies());
 
-      Optional<AlertType> newAlertTypeOpt = generateAlertType(currentCondition, ideal);
-      AlertType newAlertType = newAlertTypeOpt.orElse(null);
+      Optional<PlantAlertType> newAlertTypeOpt = generateAlertType(currentCondition, ideal);
+      PlantAlertType newPlantAlertType = newAlertTypeOpt.orElse(null);
 
-      AlertType lastAlertType = lastAlertStates.get(plant);
+      PlantAlertType lastPlantAlertType = lastAlertStates.get(plant);
 
-      if (newAlertType != lastAlertType) {
-        if (newAlertType == null) {
+      if (newPlantAlertType != lastPlantAlertType) {
+        if (newPlantAlertType == null) {
           lastAlertStates.remove(plant);
         } else {
-          lastAlertStates.put(plant, newAlertType);
+          lastAlertStates.put(plant, newPlantAlertType);
         }
 
         List<String> messagesForListener = newAlertTypeOpt
-            .map(alertType -> List.of(alertType.getMessage()))
+            .map(plantAlertType -> List.of(plantAlertType.getMessage()))
             .orElse(Collections.emptyList());
 
-        for (PlantWarningListener listener : warningListeners) {
-          listener.onWarning(plant, messagesForListener);
+        for (PlantAlertListener listener : alertListener) {
+          listener.onAlert(plant, messagesForListener);
           log.info("Alert state for plant '{}' changed. Notifying listeners.", plant.getName());
         }
       }
@@ -262,15 +262,6 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   /**
-   * Triggers a simulation update for all managed plants.
-   * This will update sensor data and notify listeners of any changes.
-   */
-  @Override
-  public void update() {
-    simulate();
-  }
-
-  /**
    * Lookup a managed plant or throw if missing.
    */
   private ManagedPlant getManagedPlantOrThrow(Plant plant) {
@@ -297,43 +288,13 @@ public class PlantCareServiceImpl implements PlantCareService {
     return plant.getCustomInstructions();
   }
 
-//  OUTDATED
-//  @Override
-//  public List<String> generateAlertMessages(PlantCondition c, IdealCondition ideal) {
-//    List<String> messages = new ArrayList<>();
-//    double temp = c.temperature();
-//    double moisture = c.moisture();
-//
-//    double minTemperature = ideal.minTemperature();
-//    double maxTemperature = ideal.maxTemperature();
-//    double idealMoisture = ideal.idealMoisture();
-//
-//    if (moisture <= 1.0 && idealMoisture != 0.0) {
-//      messages.add("CRITICAL! Your plant is about to be dryer than a desert!");
-//    }
-//    if (moisture >= 99.0 && idealMoisture != 100.0) {
-//      messages.add("CRITICAL! Did you plant your plant in the ocean?");
-//    }
-//    if (temp <= -60.0 && minTemperature <= -60.0) {
-//      messages.add("CRITICAL! Your plant is about to experience the ice age!");
-//    }
-//    if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
-//      messages.add("Cactus Mode Activated – Water your plant before it revolts!");
-//    }
-//    if (moisture >= (idealMoisture + 15.0)) {
-//      messages.add("You’re drowning me! Not all plants are water lilies!");
-//    }
-//    return messages;
-//  }
-
   /**
-   * Determines the current AlertType based on plant conditions.
+   * Determines the current PlantAlertType based on plant conditions.
    * Returns an optional that remains empty if condition isn't critical
    *
-   * @return Optional that contains an AlertType or null
+   * @return Optional that contains an PlantAlertType or null
    */
-  @Override
-  public Optional<AlertType> generateAlertType(PlantCondition c, IdealCondition ideal) {
+  public Optional<PlantAlertType> generateAlertType(PlantCondition c, IdealCondition ideal) {
     double temp = c.temperature();
     double moisture = c.moisture();
     double minTemperature = ideal.minTemperature();
@@ -341,15 +302,15 @@ public class PlantCareServiceImpl implements PlantCareService {
     double idealMoisture = ideal.idealMoisture();
 
     if (moisture <= 2.0 && !(idealMoisture <= 2.0)) {
-      return Optional.of(AlertType.TOO_DRY);
+      return Optional.of(PlantAlertType.TOO_DRY);
     } else if (moisture >= 98.0 && !(idealMoisture >= 99.0)) {
-      return Optional.of(AlertType.DROWNING);
+      return Optional.of(PlantAlertType.DROWNING);
     } else if (temp <= -60.0 && minTemperature <= -60.0) {
-      return Optional.of(AlertType.ICE_AGE);
+      return Optional.of(PlantAlertType.ICE_AGE);
     } else if (temp >= maxTemperature && moisture <= (idealMoisture - 15.0)) {
-      return Optional.of(AlertType.CACTUS_MODE);
+      return Optional.of(PlantAlertType.CACTUS_MODE);
     } else if (moisture >= (idealMoisture + 15.0)) {
-      return Optional.of(AlertType.TSUNAMI_TUESDAY);
+      return Optional.of(PlantAlertType.TSUNAMI_TUESDAY);
     }
 
     return Optional.empty();

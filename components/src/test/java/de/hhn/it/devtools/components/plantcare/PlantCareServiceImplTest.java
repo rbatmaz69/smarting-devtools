@@ -154,12 +154,12 @@ class PlantCareServiceImplTest {
     @DisplayName("simulate should notify listener on new alert state")
     void simulate_notifiesListenerOnNewAlertState() {
         AtomicReference<List<String>> receivedWarningsRef = new AtomicReference<>();
-        PlantWarningListener testListener = (p, warnings) -> {
+        PlantAlertListener testListener = (p, warnings) -> {
             if (p.getName().equals("Basil")) {
                 receivedWarningsRef.set(warnings);
             }
         };
-        service.registerPlantWarningListener(testListener);
+        service.registerPlantAlertListener(testListener);
 
         temperatureSensor.current = 30.0;
         moistureSensor.current = 40.0;
@@ -168,15 +168,15 @@ class PlantCareServiceImplTest {
 
         assertNotNull(receivedWarningsRef.get(), "Listener wurde nicht aufgerufen!");
         assertEquals(1, receivedWarningsRef.get().size());
-        assertEquals(AlertType.CACTUS_MODE.getMessage(), receivedWarningsRef.get().get(0));
+        assertEquals(PlantAlertType.CACTUS_MODE.getMessage(), receivedWarningsRef.get().get(0));
     }
 
     @Test
     @DisplayName("simulate should NOT notify listener if alert state is unchanged")
     void simulate_doesNotNotifyListenerOnUnchangedState() {
         AtomicReference<List<String>> receivedWarningsRef = new AtomicReference<>();
-        PlantWarningListener testListener = (p, warnings) -> receivedWarningsRef.set(warnings);
-        service.registerPlantWarningListener(testListener);
+        PlantAlertListener testListener = (p, warnings) -> receivedWarningsRef.set(warnings);
+        service.registerPlantAlertListener(testListener);
 
         temperatureSensor.current = 30.0;
         moistureSensor.current = 40.0;

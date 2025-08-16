@@ -10,7 +10,7 @@ import java.util.Map;
  * This class simulates the passage of time and environmental changes based on weather.
  * It holds the global state of the environment.
  */
-public class DemoPlantCareUsageImpl implements DemoControlFacade {
+public class DemoControlFacadeImpl implements DemoControlFacade {
 
   private double environmentTemperature;
   private double environmentMoisture;
@@ -24,7 +24,7 @@ public class DemoPlantCareUsageImpl implements DemoControlFacade {
    * Creates a new instance of the environment controller.
    * The simulation starts at hour 0 with CLOUDED weather and ideal sensor values.
    */
-  public DemoPlantCareUsageImpl() {
+  public DemoControlFacadeImpl() {
     reset();
   }
 

@@ -24,7 +24,7 @@ public class DemoPlantCareUsage {
   public static void main(String[] args) {
     // --- SETUP ---
     // 1. Create the environment controller. This manages the global state.
-    DemoControlFacade demoControl = new DemoPlantCareUsageImpl();
+    DemoControlFacade demoControl = new DemoControlFacadeImpl();
 
     // 2. Create the plant care service and inject the environment controller.
     // This links the plants to the global environment.

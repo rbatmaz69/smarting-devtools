@@ -16,10 +16,10 @@ public class PlantCareApp extends Application {
 
   @Override
   public void start(Stage primaryStage) {
-    DemoControlFacade demoControl = new DemoPlantCareUsageImpl();
+    DemoControlFacade demoControl = new DemoControlFacadeImpl();
     ScenarioController scenarioController = new ScenarioController();
     PlantCareService plantCareService = new PlantCareServiceImpl(scenarioController);
-    plantCareService.registerPlantWarningListener(new ConditionWarningPopupHelper());
+    plantCareService.registerPlantAlertListener(new ConditionAlertPopupHelper());
 
     // Zwei Demo-Pflanzen anlegen
     PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);

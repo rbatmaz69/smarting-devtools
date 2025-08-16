@@ -1,7 +1,7 @@
 package de.hhn.it.devtools.javafx.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.Plant;
-import de.hhn.it.devtools.apis.plantcare.PlantWarningListener;
+import de.hhn.it.devtools.apis.plantcare.PlantAlertListener;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,14 +11,14 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Handles the display of warning alerts for plants in the UI.
- * Implements the PlantWarningListener to receive warning updates and
+ * Handles the display of alerts for plants in the UI.
+ * Implements the PlantAlertListener to receive alert updates and
  * shows pop-up alerts with throttling to avoid excessive notifications.
  */
-public class ConditionWarningPopupHelper implements PlantWarningListener {
+public class ConditionAlertPopupHelper implements PlantAlertListener {
 
   private static final long ALERT_COOLDOWN_MS = 15000;
-  private static final Logger log = LoggerFactory.getLogger(ConditionWarningPopupHelper.class);
+  private static final Logger log = LoggerFactory.getLogger(ConditionAlertPopupHelper.class);
 
   /**
    * Holds the last warning messages and the timestamp of when they were shown.
@@ -39,7 +39,7 @@ public class ConditionWarningPopupHelper implements PlantWarningListener {
    * @param warnings the list of generated alert messages for the plant
    */
   @Override
-  public void onWarning(Plant plant, List<String> warnings) {
+  public void onAlert(Plant plant, List<String> warnings) {
     String plantId = plant.getName();
     long now = System.currentTimeMillis();
 
@@ -53,8 +53,16 @@ public class ConditionWarningPopupHelper implements PlantWarningListener {
       }
     }
 
-    boolean hasNewContent = !previous.warnings().equals(warnings);
-    boolean cooldownElapsed = (now - previous.timestamp()) > ALERT_COOLDOWN_MS;
+    boolean hasNewContent;
+    boolean cooldownElapsed;
+
+    if (previous != null) {
+      hasNewContent = !previous.warnings().equals(warnings);
+      cooldownElapsed = (now - previous.timestamp()) > ALERT_COOLDOWN_MS;
+    } else {
+      hasNewContent = false;
+      cooldownElapsed = false;
+    }
 
     if (hasNewContent || cooldownElapsed) {
       lastAlerts.put(plantId, new AlertRecord(warnings, now));

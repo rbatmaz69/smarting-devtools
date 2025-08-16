@@ -32,9 +32,6 @@ import org.slf4j.LoggerFactory;
  * ControlInterface is the GUI panel that allows users to interact with the plant care system.
  * It provides controls for selecting a plant, setting environmental parameters (day, time, weather),
  * and triggering actions such as watering the selected plant or resetting the simulation.
- * This class implements the PlantWarningListener interface to receive warnings
- * directly from the PlantCareService, decoupling UI updates from the simulation logic.
- * The simulation logic runs asynchronously to prevent blocking the UI thread.
  */
 public class ControlInterface {
 
@@ -91,7 +88,7 @@ public class ControlInterface {
       String[] days =
           {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
-      plantCareService.update();
+      plantCareService.simulate();
       mainView.refreshCurrentScreen();
       log.debug("User changed day to {}", newVal.intValue());
     });
@@ -129,7 +126,7 @@ public class ControlInterface {
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
-      plantCareService.update();
+      plantCareService.simulate();
       mainView.refreshCurrentScreen();
       log.debug("User changed time of day to {}", newVal.intValue());
     });
@@ -195,18 +192,20 @@ public class ControlInterface {
 
     Button waterButton = new Button("Water Plant");
     waterButton.setOnAction(e -> {
-      Plant selected = plantSelector.getValue();
-      log.info("User initiated watering for plant: '{}'", selected.getName());
-      if (selected != null) {
-        if (selected.needsWatering()) {
-          plantCareService.waterPlant(selected);
-        } else {
-          plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
-        }
-        plantCareService.update();
-        mainView.refreshCurrentScreen();
-      } else {
+      if (plantSelector.getValue() == null) {
         new Alert(Alert.AlertType.WARNING, "Please select a plant.").showAndWait();
+      } else {
+        Plant selected = plantSelector.getValue();
+        log.info("User initiated watering for plant: '{}'", selected.getName());
+        if (selected != null) {
+          if (selected.needsWatering()) {
+            plantCareService.waterPlant(selected);
+          } else {
+            plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
+          }
+          plantCareService.simulate();
+          mainView.refreshCurrentScreen();
+        }
       }
     });
 
@@ -251,7 +250,7 @@ public class ControlInterface {
       timeOfDaySlider.setValue(0);
       weatherSlider.setValue(2);
 
-      plantCareService.update();
+      plantCareService.simulate();
       mainView.refreshCurrentScreen();
       refreshPlants();
       mainView.showPlantOverview();

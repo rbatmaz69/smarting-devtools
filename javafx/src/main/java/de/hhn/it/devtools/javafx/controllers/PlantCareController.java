@@ -1,6 +1,6 @@
 package de.hhn.it.devtools.javafx.controllers;
 
-import de.hhn.it.devtools.javafx.plantcare.ConditionWarningPopupHelper;
+import de.hhn.it.devtools.javafx.plantcare.ConditionAlertPopupHelper;
 import javafx.scene.Parent;
 import de.hhn.it.devtools.apis.plantcare.*;
 import de.hhn.it.devtools.components.plantcare.*;
@@ -22,10 +22,10 @@ public class PlantCareController extends Controller {
    * and sets up the main view.
    */
   public PlantCareController() {
-    DemoControlFacade demo = new DemoPlantCareUsageImpl();
+    DemoControlFacade demo = new DemoControlFacadeImpl();
     ScenarioController scenario = new ScenarioController();
     PlantCareService plantCareService = new PlantCareServiceImpl(scenario);
-    plantCareService.registerPlantWarningListener(new ConditionWarningPopupHelper());
+    plantCareService.registerPlantAlertListener(new ConditionAlertPopupHelper());
 
     PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
     PlantCareInstruction cactusCare = new PlantCareInstruction(0.1, 14);

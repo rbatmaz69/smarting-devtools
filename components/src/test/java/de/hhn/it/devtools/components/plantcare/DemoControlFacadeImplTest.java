@@ -5,11 +5,11 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 
-class DemoPlantCareUsageImplTest {
+class DemoControlFacadeImplTest {
 
     @Test
     void skipHours_updatesHour_withWrapAround() {
-        DemoPlantCareUsageImpl demo = new DemoPlantCareUsageImpl();
+        DemoControlFacadeImpl demo = new DemoControlFacadeImpl();
 
         demo.skipHours(5);
         assertEquals(5, demo.getCurrentHour());
@@ -23,7 +23,7 @@ class DemoPlantCareUsageImplTest {
 
     @Test
     void reset_restoresInitialState() {
-        DemoPlantCareUsageImpl demo = new DemoPlantCareUsageImpl();
+        DemoControlFacadeImpl demo = new DemoControlFacadeImpl();
         demo.skipHours(13);
 
         double tempBefore  = demo.getCurrentTemperature();

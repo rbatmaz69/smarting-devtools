@@ -14,5 +14,5 @@ module devtools.components {
       with de.hhn.it.devtools.components.plantcare.PlantCareServiceImpl;
 
   provides de.hhn.it.devtools.apis.plantcare.DemoControlFacade
-      with de.hhn.it.devtools.components.plantcare.DemoPlantCareUsageImpl;
+      with de.hhn.it.devtools.components.plantcare.DemoControlFacadeImpl;
 }
