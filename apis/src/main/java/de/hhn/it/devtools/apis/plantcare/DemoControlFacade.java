@@ -71,4 +71,19 @@ public interface DemoControlFacade {
    * @param timeOfDay one of "Morgens", "Mittags", or "Abends"
    */
   void setTimeOfDay(String timeOfDay);
+
+  /**
+   * Triggers one simulation tick, advancing sensors and pushing readings into the PlantCareService.
+   */
+  void simulate();
+
+  /**
+   * Registers a plant together with its sensors for simulation ticking.
+   * Also forwards the registration to the PlantCareService.
+   *
+   * @param plant       the plant
+   * @param moisture    the moisture sensor
+   * @param temperature the temperature sensor
+   */
+  void registerPlant(Plant plant, Sensor moisture, Sensor temperature);
 }

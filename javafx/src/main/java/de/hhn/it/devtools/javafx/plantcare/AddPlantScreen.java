@@ -26,6 +26,7 @@ public class AddPlantScreen {
   private static final Logger log = LoggerFactory.getLogger(AddPlantScreen.class);
   private final VBox root = new VBox(15);
   private final PlantCareService plantCareService;
+  private final DemoControlFacade demoControlFacade;
   private final MainView mainView;
 
   private File selectedImageFile = null;
@@ -36,8 +37,9 @@ public class AddPlantScreen {
    * @param plantCareService service to manage plant data and registration
    * @param mainView         reference to main UI for navigation callbacks
    */
-  public AddPlantScreen(PlantCareService plantCareService, MainView mainView) {
+  public AddPlantScreen(PlantCareService plantCareService, DemoControlFacade demoControlFacade, MainView mainView) {
     this.plantCareService = plantCareService;
+    this.demoControlFacade = demoControlFacade;
     this.mainView = mainView;
 
     root.setPadding(new Insets(20));
@@ -130,7 +132,7 @@ public class AddPlantScreen {
         MoistureSensor moist = new MoistureSensor();
         moist.setCurrentMoisture(customSpecies.getIdealMoisture());
 
-        plantCareService.registerPlant(plant, moist, new TemperatureSensor());
+        demoControlFacade.registerPlant(plant, moist, new TemperatureSensor());
         mainView.showPlantOverview();
         log.info("User successfully added new plant: '{}'", plant.getName());
       } catch (NumberFormatException ex) {

@@ -22,9 +22,9 @@ public class PlantCareController extends Controller {
    * and sets up the main view.
    */
   public PlantCareController() {
-    DemoControlFacade demo = new DemoControlFacadeImpl();
+    PlantCareService plantCareService = new PlantCareServiceImpl();
+    DemoControlFacade demo = new DemoControlFacadeImpl(plantCareService);
     ScenarioController scenario = new ScenarioController();
-    PlantCareService plantCareService = new PlantCareServiceImpl(scenario);
     plantCareService.registerPlantAlertListener(new ConditionAlertPopupHelper());
 
     PlantCareInstruction tulipCare = new PlantCareInstruction(0.5, 3);
@@ -38,8 +38,8 @@ public class PlantCareController extends Controller {
     MoistureSensor tuilipMoistureSensor = new MoistureSensor();
     MoistureSensor cactusMoistureSensor = new MoistureSensor();
 
-    plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
-    plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
+    demo.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
+    demo.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
 
     tulip1.setMoistureLevel(60.0);
     cactus1.setMoistureLevel(30.0);

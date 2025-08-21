@@ -65,7 +65,16 @@ public interface PlantCareService {
   /**
    * Simulates the passing of one hour.
    */
+  @Deprecated
   void simulate();
+
+  /**
+   * Ingests a new condition reading for a plant.
+   *
+   * @param plant the plant
+   * @param reading the measured condition
+   */
+  void updateCondition(Plant plant, PlantCondition reading);
 
   /**
    * Simulates watering a plant to its ideal value.

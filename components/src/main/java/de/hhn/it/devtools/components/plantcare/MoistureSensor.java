@@ -142,7 +142,7 @@ public class MoistureSensor implements Sensor {
   /**
    * Helper method to set moisture levels for the initial two plants.
    *
-   * @param currentMoisture
+   * @param currentMoisture passed on moisture
    */
   public void setCurrentMoisture(double currentMoisture) {
     this.currentMoisture = currentMoisture;

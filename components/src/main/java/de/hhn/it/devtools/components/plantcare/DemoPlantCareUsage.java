@@ -22,13 +22,11 @@ public class DemoPlantCareUsage {
    * using the integrated environment and plant care services.
    */
   public static void main(String[] args) {
-    // --- SETUP ---
-    // 1. Create the environment controller. This manages the global state.
-    DemoControlFacade demoControl = new DemoControlFacadeImpl();
+    // 1. Create the plant care service.
+    PlantCareService plantCareService = new PlantCareServiceImpl();
 
-    // 2. Create the plant care service and inject the environment controller.
-    // This links the plants to the global environment.
-    PlantCareService plantCareService = new PlantCareServiceImpl((ScenarioController) demoControl);
+    // 2. Create the environment controller and inject the service.
+    DemoControlFacade demoControl = new DemoControlFacadeImpl(plantCareService);
 
     // 3. Create a PlantConditionEvaluator instance (not used in the main scenarios but available).
     PlantConditionEvaluator evaluator = new PlantConditionEvaluator();
@@ -44,8 +42,8 @@ public class DemoPlantCareUsage {
     Plant cactus1 = new Plant("Kaktus 1", cactus, "Regal");
 
     // 6. Register plants with the service (they get their own sensors)
-    plantCareService.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
-    plantCareService.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
+    demoControl.registerPlant(tulip1, new MoistureSensor(), new TemperatureSensor());
+    demoControl.registerPlant(cactus1, new MoistureSensor(), new TemperatureSensor());
 
     final List<Plant> allPlants = List.of(tulip1, cactus1);
 
@@ -53,7 +51,7 @@ public class DemoPlantCareUsage {
     System.out.println("--- STARTZUSTAND ---");
     printEnvironmentStatus(demoControl);
     // Sync plant sensors with the initial environment state
-    plantCareService.simulate();
+    demoControl.simulate();
     printAllPlantStatus(allPlants, plantCareService);
 
 
@@ -64,7 +62,7 @@ public class DemoPlantCareUsage {
     demoControl.skipHours(5);
     printEnvironmentStatus(demoControl);
     // Sync plant sensors with the new environment state
-    plantCareService.simulate();
+    demoControl.simulate();
     printAllPlantStatus(allPlants, plantCareService);
 
 
@@ -73,7 +71,7 @@ public class DemoPlantCareUsage {
     demoControl.water();
     printEnvironmentStatus(demoControl);
     // Sync plant sensors with the new environment state
-    plantCareService.simulate();
+    demoControl.simulate();
     printAllPlantStatus(allPlants, plantCareService);
 
 
@@ -84,7 +82,7 @@ public class DemoPlantCareUsage {
     demoControl.skipHours(8);
     printEnvironmentStatus(demoControl);
     // Sync plant sensors with the new environment state
-    plantCareService.simulate();
+    demoControl.simulate();
     printAllPlantStatus(allPlants, plantCareService);
 
 
@@ -93,7 +91,7 @@ public class DemoPlantCareUsage {
     demoControl.reset();
     printEnvironmentStatus(demoControl);
     // Sync plant sensors with the reset environment state
-    plantCareService.simulate();
+    demoControl.simulate();
     printAllPlantStatus(allPlants, plantCareService);
   }
 

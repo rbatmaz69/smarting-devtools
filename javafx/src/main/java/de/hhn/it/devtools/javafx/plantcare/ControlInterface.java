@@ -88,7 +88,7 @@ public class ControlInterface {
       String[] days =
           {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
       demoControlFacade.setDay(days[newVal.intValue()]);
-      plantCareService.simulate();
+      demoControlFacade.simulate();
       mainView.refreshCurrentScreen();
       log.debug("User changed day to {}", newVal.intValue());
     });
@@ -126,7 +126,7 @@ public class ControlInterface {
     timeOfDaySlider.valueProperty().addListener((obs, oldVal, newVal) -> {
       String[] times = {"Morning", "Evening", "Night"};
       demoControlFacade.setTimeOfDay(times[newVal.intValue()]);
-      plantCareService.simulate();
+      demoControlFacade.simulate();
       mainView.refreshCurrentScreen();
       log.debug("User changed time of day to {}", newVal.intValue());
     });
@@ -203,7 +203,7 @@ public class ControlInterface {
           } else {
             plantCareService.waterPlantTo(selected, (int) (selected.getMoistureLevel() + 20));
           }
-          plantCareService.simulate();
+          demoControlFacade.simulate();
           mainView.refreshCurrentScreen();
         }
       }
@@ -231,8 +231,8 @@ public class ControlInterface {
       MoistureSensor tuilipMoistureSensor = new MoistureSensor();
       MoistureSensor cactusMoistureSensor = new MoistureSensor();
 
-      plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
-      plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
+      demoControlFacade.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
+      demoControlFacade.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
 
       tulip1.setMoistureLevel(60.0);
       cactus1.setMoistureLevel(30.0);
@@ -250,7 +250,7 @@ public class ControlInterface {
       timeOfDaySlider.setValue(0);
       weatherSlider.setValue(2);
 
-      plantCareService.simulate();
+      demoControlFacade.simulate();
       mainView.refreshCurrentScreen();
       refreshPlants();
       mainView.showPlantOverview();

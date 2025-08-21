@@ -16,9 +16,9 @@ public class PlantCareApp extends Application {
 
   @Override
   public void start(Stage primaryStage) {
-    DemoControlFacade demoControl = new DemoControlFacadeImpl();
+    PlantCareService plantCareService = new PlantCareServiceImpl();
+    DemoControlFacade demoControl = new DemoControlFacadeImpl(plantCareService);
     ScenarioController scenarioController = new ScenarioController();
-    PlantCareService plantCareService = new PlantCareServiceImpl(scenarioController);
     plantCareService.registerPlantAlertListener(new ConditionAlertPopupHelper());
 
     // Zwei Demo-Pflanzen anlegen
@@ -33,8 +33,8 @@ public class PlantCareApp extends Application {
     MoistureSensor tuilipMoistureSensor = new MoistureSensor();
     MoistureSensor cactusMoistureSensor = new MoistureSensor();
 
-    plantCareService.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
-    plantCareService.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
+    demoControl.registerPlant(tulip1, tuilipMoistureSensor, new TemperatureSensor());
+    demoControl.registerPlant(cactus1, cactusMoistureSensor, new TemperatureSensor());
 
     tulip1.setMoistureLevel(60.0);
     cactus1.setMoistureLevel(30.0);

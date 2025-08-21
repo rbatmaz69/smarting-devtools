@@ -79,7 +79,7 @@ public class MainView {
    * Shows the form for adding a new plant in the center area.
    */
   public void showAddPlantForm() {
-    AddPlantScreen addPlantScreen = new AddPlantScreen(plantCareService, this);
+    AddPlantScreen addPlantScreen = new AddPlantScreen(plantCareService, demoControlFacade ,this);
     root.setCenter(addPlantScreen.getView());
     controlInterface.refreshPlants();
     currentScreen = ScreenType.ADDPLANT;

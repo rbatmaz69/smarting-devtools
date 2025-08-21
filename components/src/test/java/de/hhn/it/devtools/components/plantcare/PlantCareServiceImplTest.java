@@ -71,16 +71,18 @@ class PlantCareServiceImplTest {
     private ScenarioController scenarioController;
     private PlantCareServiceImpl service;
     private StubPlant plant;
+    private DemoControlFacadeImpl facade;
 
     @BeforeEach
     void setUp() {
         moistureSensor = new StubMoistureSensor();
         temperatureSensor = new StubTemperatureSensor();
         scenarioController = new ScenarioController();
-        service = new PlantCareServiceImpl(scenarioController);
+        service = new PlantCareServiceImpl();
+        facade = new DemoControlFacadeImpl(service);
 
         plant = new StubPlant("Basil");
-        service.registerPlant(plant, moistureSensor, temperatureSensor);
+        facade.registerPlant(plant, moistureSensor, temperatureSensor);
     }
 
     /* ---------------------  Tests  ------------------------------------ */
@@ -108,7 +110,7 @@ class PlantCareServiceImplTest {
     void simulate_updatesPlantWithGeneratedData() {
         moistureSensor.current = 35.0;   // neuer Messwert
 
-        service.simulate();
+        facade.simulate();
 
         assertEquals(35.0, plant.getMoistureLevel(), 0.0001);
     }
@@ -164,7 +166,7 @@ class PlantCareServiceImplTest {
         temperatureSensor.current = 30.0;
         moistureSensor.current = 40.0;
 
-        service.simulate();
+        facade.simulate();
 
         assertNotNull(receivedWarningsRef.get(), "Listener wurde nicht aufgerufen!");
         assertEquals(1, receivedWarningsRef.get().size());
@@ -180,12 +182,12 @@ class PlantCareServiceImplTest {
 
         temperatureSensor.current = 30.0;
         moistureSensor.current = 40.0;
-        service.simulate();
+        facade.simulate();
         assertNotNull(receivedWarningsRef.get(), "Listener sollte beim ersten Mal aufgerufen werden.");
 
         receivedWarningsRef.set(null);
 
-        service.simulate();
+        facade.simulate();
 
         assertNull(receivedWarningsRef.get(), "Listener sollte bei unverändertem Zustand nicht erneut aufgerufen werden.");
     }

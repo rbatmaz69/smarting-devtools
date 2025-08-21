@@ -1,9 +1,14 @@
 package de.hhn.it.devtools.components.plantcare;
 
 import de.hhn.it.devtools.apis.plantcare.DemoControlFacade;
+import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantCareService;
+import de.hhn.it.devtools.apis.plantcare.PlantCondition;
+import de.hhn.it.devtools.apis.plantcare.Sensor;
 import de.hhn.it.devtools.apis.plantcare.Weather;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 /**
  * Concrete implementation of the DemoControlFacade interface.
@@ -12,6 +17,17 @@ import java.util.Map;
  */
 public class DemoControlFacadeImpl implements DemoControlFacade {
 
+  private static final class Sensors {
+    final Sensor moisture;
+    final Sensor temperature;
+
+    Sensors(Sensor m, Sensor t) {
+      this.moisture = m;
+      this.temperature = t;
+    }
+  }
+
+  private final PlantCareService plantCareService;
   private double environmentTemperature;
   private double environmentMoisture;
   private int simulatedHour;
@@ -19,12 +35,24 @@ public class DemoControlFacadeImpl implements DemoControlFacade {
   private String currentDay;
   private String currentTimeOfDay;
   private final Map<String, Double> plantMoistureLevels = new HashMap<>();
+  private final Map<Plant, Sensors> sensorsByPlant = new HashMap<>();
 
   /**
    * Creates a new instance of the environment controller.
    * The simulation starts at hour 0 with CLOUDED weather and ideal sensor values.
+   * Doesn't take a plantCareService and can't handle simulation ticks.
    */
+  @Deprecated
   public DemoControlFacadeImpl() {
+    this.plantCareService = null;
+    reset();
+  }
+
+  /**
+   * Creates a new instance of the environment controller with service.
+   */
+  public DemoControlFacadeImpl(PlantCareService plantCareService) {
+    this.plantCareService = Objects.requireNonNull(plantCareService);
     reset();
   }
 
@@ -101,6 +129,7 @@ public class DemoControlFacadeImpl implements DemoControlFacade {
     currentWeather = Weather.CLOUDED;
     environmentTemperature = 22.0;
     environmentMoisture = 65.0;
+    sensorsByPlant.clear();
   }
 
   /**
@@ -172,5 +201,38 @@ public class DemoControlFacadeImpl implements DemoControlFacade {
       current = 100.0;
     }
     plantMoistureLevels.put(plantName, current);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void simulate() {
+    if (plantCareService == null) {
+      return;
+    }
+
+    for (Map.Entry<Plant, Sensors> e : sensorsByPlant.entrySet()) {
+      Plant plant = e.getKey();
+      Sensors s = e.getValue();
+
+      double newMoisture = s.moisture.generateData();
+      double newTemp = s.temperature.generateData();
+
+      plantCareService.updateCondition(
+          plant, new PlantCondition(newTemp, newMoisture)
+      );
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void registerPlant(Plant plant, Sensor moisture, Sensor temperature) {
+    sensorsByPlant.put(plant, new Sensors(moisture, temperature));
+    if (plantCareService != null) {
+      plantCareService.registerPlant(plant, moisture, temperature);
+    }
   }
 }

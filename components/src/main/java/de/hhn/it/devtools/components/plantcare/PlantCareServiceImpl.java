@@ -1,14 +1,14 @@
 package de.hhn.it.devtools.components.plantcare;
 
-import de.hhn.it.devtools.apis.plantcare.PlantAlertType;
 import de.hhn.it.devtools.apis.plantcare.CareWarningType;
 import de.hhn.it.devtools.apis.plantcare.IdealCondition;
 import de.hhn.it.devtools.apis.plantcare.Plant;
+import de.hhn.it.devtools.apis.plantcare.PlantAlertType;
 import de.hhn.it.devtools.apis.plantcare.PlantCareInstruction;
 import de.hhn.it.devtools.apis.plantcare.PlantCareService;
 import de.hhn.it.devtools.apis.plantcare.PlantCondition;
-import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.PlantAlertListener;
+import de.hhn.it.devtools.apis.plantcare.PlantSpecies;
 import de.hhn.it.devtools.apis.plantcare.Sensor;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -31,8 +31,6 @@ import org.slf4j.LoggerFactory;
 public class PlantCareServiceImpl implements PlantCareService {
   private static final Logger log = LoggerFactory.getLogger(PlantCareServiceImpl.class);
 
-  private final Map<Plant, PlantAlertType> lastAlertStates = new HashMap<>();
-
   /**
    * Helper class that bundles sensors for a specific plant.
    */
@@ -42,25 +40,30 @@ public class PlantCareServiceImpl implements PlantCareService {
     LocalDateTime lastWatered;
     String customInstructions;
 
+    PlantCondition lastReading;
+
     ManagedPlant(Sensor moisture, Sensor temperature) {
       this.moistureSensor = (MoistureSensor) Objects.requireNonNull(moisture);
       this.temperatureSensor = (TemperatureSensor) Objects.requireNonNull(temperature);
       this.lastWatered = LocalDateTime.now();
       this.customInstructions = null;
+      this.lastReading = null;
     }
   }
 
   private final Map<Plant, ManagedPlant> managedPlants = new HashMap<>();
   private final SensorHistoryManager historyManager = new SensorHistoryManager();
-  private final ScenarioController scenarioController;
+  @Deprecated
+  ScenarioController scenarioController;
   private final List<PlantAlertListener> alertListener = new ArrayList<>();
+  private final Map<Plant, PlantAlertType> lastAlertStates = new HashMap<>();
 
+  @Deprecated
   public PlantCareServiceImpl(ScenarioController scenarioController) {
     this.scenarioController = Objects.requireNonNull(scenarioController);
   }
 
   public PlantCareServiceImpl() {
-    this(new ScenarioController());
   }
 
   @Override
@@ -79,9 +82,50 @@ public class PlantCareServiceImpl implements PlantCareService {
   @Override
   public PlantCondition getCurrentCondition(Plant plant) {
     ManagedPlant mp = getManagedPlantOrThrow(plant);
+    if (mp.lastReading != null) {
+      return mp.lastReading;
+    }
+
     double currentMoisture = mp.moistureSensor.getCurrentMoisture();
     double currentTemp = mp.temperatureSensor.getCurrentTemperature();
     return new PlantCondition(currentTemp, currentMoisture);
+  }
+
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public void updateCondition(Plant plant, PlantCondition reading) {
+    ManagedPlant mp = getManagedPlantOrThrow(plant);
+
+    mp.lastReading = reading;
+
+    plant.setMoistureLevel(reading.moisture());
+    historyManager.recordMoisture(plant, reading.moisture());
+
+    IdealCondition ideal = parseIdealCondition(plant.getSpecies());
+    Optional<PlantAlertType> newAlertTypeOpt = generateAlertType(reading, ideal);
+
+    PlantAlertType newType = newAlertTypeOpt.orElse(null);
+    PlantAlertType lastType = lastAlertStates.get(plant);
+
+    if (newType != lastType) {
+      if (newType == null) {
+        lastAlertStates.remove(plant);
+      } else {
+        lastAlertStates.put(plant, newType);
+      }
+      List<String> messages = newAlertTypeOpt
+          .map(t -> List.of(t.getMessage()))
+          .orElse(List.of());
+      for (PlantAlertListener l : alertListener) {
+        l.onAlert(plant, messages);
+        log.info(
+            "Alert state for plant '{}' changed. Notifying listeners.",
+            plant.getName()
+        );
+      }
+    }
   }
 
   @Override
@@ -170,6 +214,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   }
 
   @Override
+  @Deprecated
   public void simulate() {
     log.debug("Simulation tick started for {} plants.", managedPlants.size());
     for (Map.Entry<Plant, ManagedPlant> entry : managedPlants.entrySet()) {
@@ -217,8 +262,18 @@ public class PlantCareServiceImpl implements PlantCareService {
     ManagedPlant mp = getManagedPlantOrThrow(plant);
     double idealMoisture = plant.getSpecies().getIdealMoisture();
     mp.moistureSensor.water(idealMoisture);
-    plant.setMoistureLevel(mp.moistureSensor.getCurrentMoisture());
     mp.lastWatered = LocalDateTime.now();
+
+    double temp;
+
+    if (mp.lastReading != null) {
+      temp = mp.lastReading.temperature();
+    } else {
+      temp = mp.temperatureSensor.getCurrentTemperature();
+    }
+    double moisture = mp.moistureSensor.getCurrentMoisture();
+
+    updateCondition(plant, new PlantCondition(temp, moisture));
     log.info("Plant '{}' was watered. Moisture set to ideal value. ({}).", plant.getName(),
         idealMoisture);
   }
@@ -227,8 +282,18 @@ public class PlantCareServiceImpl implements PlantCareService {
   public void waterPlantTo(Plant plant, Integer value) {
     ManagedPlant mp = getManagedPlantOrThrow(plant);
     mp.moistureSensor.water(value);
-    plant.setMoistureLevel(mp.moistureSensor.getCurrentMoisture());
     mp.lastWatered = LocalDateTime.now();
+
+    double temp;
+
+    if (mp.lastReading != null) {
+      temp = mp.lastReading.temperature();
+    } else {
+      temp = mp.temperatureSensor.getCurrentTemperature();
+    }
+    double moisture = mp.moistureSensor.getCurrentMoisture();
+
+    updateCondition(plant, new PlantCondition(temp, moisture));
     log.info("Plant '{}' was watered. Moisture set to {}.", plant.getName(),
         plant.getMoistureLevel());
   }
@@ -236,6 +301,7 @@ public class PlantCareServiceImpl implements PlantCareService {
   @Override
   public void removePlant(Plant plant) {
     managedPlants.remove(plant);
+    lastAlertStates.remove(plant);
     log.info("Plant removed: '{}'", plant.getName());
   }
 
